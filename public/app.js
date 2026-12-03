@@ -1,0 +1,170 @@
+import { WEB, LINKS, HOWWEB, OFFLINE, STOPPED, NODATA, READING, iconSrc } from './env.js';
+import * as E from './engine.js';
+import * as A from './advise.js';
+import { setup, toCode, fromCode } from './more.js';
+const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const COLOR = { warrior: '#d8b48c', paladin: '#f48cba', hunter: '#aad372', rogue: '#fff468', priest: '#ffffff', shaman: '#6db5ff', mage: '#3fc7eb', warlock: '#a9a9ff', druid: '#ff9a3d' };
+const BLANK = { name: '', cls: 'rogue', race: 'Undead', lvl: 60, goal: 'burst12', wish: '', tree: 2, use: 'pve', side: 'none', level: false, variant: '', solo: false, secs: 180 };
+const fresh = (o = {}) => ({ ...BLANK, ...o, st: { ...E.DEF, ...o.st }, ranks: o.ranks || {}, order: o.order || {}, gear: o.gear || {}, names: o.names || {}, heal: { hp: 300, crit: 10, ...o.heal } });
+let saved = {}; try { saved = JSON.parse(localStorage.planner3 || 'null') || { heroes: [{ ...JSON.parse(localStorage.planner2 || '{}'), name: 'Моят герой' }] }; } catch {}
+const heroes = (Array.isArray(saved.heroes) && saved.heroes.length ? saved.heroes : [{ name: 'Моят герой' }]).map(fresh);
+let cur = Math.min(Math.max(0, saved.cur | 0), heroes.length - 1), S = heroes[cur], tab = saved.tab || 'sim';
+let D = null, T = [], R = {}, O = [], P = [], BL = null, gen = null, worker = null, job = 0, findId = 0, changes = [], onKey = null, notice = '', seq = 0;
+const TOUCH = matchMedia('(pointer:coarse)').matches; let minus = false;
+const save = () => { if (D) { S.ranks[S.cls] = R; S.order[S.cls] = O; } try { localStorage.planner3 = JSON.stringify({ heroes, cur, tab }); } catch {} };
+const rogue = () => S.cls === 'rogue', F = n => Math.round(n).toLocaleString('bg-BG'), prof = () => ({ cls: S.cls, tree: S.tree, use: S.use, side: S.side, level: S.level });
+const opt = (s, l, v) => { s.replaceChildren(...l.map(([a, b]) => { const o = el('option', '', b); o.value = a; return o; })); s.value = v; };
+const icon = x => { const im = el('img'); im.alt = ''; im.src = iconSrc(x); im.onerror = () => im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); return im; };
+const link = (u, t) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
+
+const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(),
+  apply: r => { onKey = null; notice = ''; X.clear(); R = r; O = []; run({ ...r }); },
+  async readBuilds() { const cls = S.cls, r = await (await fetch('/api/builds/' + cls)).json(); if (cls === S.cls) BL = r; } });
+function bar() {
+  const b = heroes.map((h, i) => { const e = el('button', 'hero' + (i === cur ? ' on' : '')); e.style.setProperty('--h', COLOR[h.cls]); e.append(el('b', '', h.name || 'Герой'), el('span', '', `${A.CL[h.cls]}, ниво ${h.lvl}`)); e.onclick = () => go(i); e.setAttribute('aria-pressed', i === cur); return e; });
+  const add = el('button', 'hero add', '+ Нов герой'); add.onclick = () => { save(); heroes.push(fresh({ name: 'Герой ' + (heroes.length + 1), lvl: 10, heal: { hp: 0, crit: 5 } })); go(heroes.length - 1); };
+  const ed = el('span', 'hedit'), nm = el('input'); nm.value = S.name; nm.maxLength = 24; nm.setAttribute('aria-label', 'Име на героя'); nm.onchange = () => { S.name = nm.value.trim() || 'Герой'; save(); bar(); };
+  const del = el('button', '', 'Изтрий героя'); del.disabled = heroes.length < 2; del.onclick = () => { if (!confirm(`Да изтрия ли „${S.name}“ и билдовете му? Не може да се върне.`)) return; heroes.splice(cur, 1); D = null; go(Math.max(0, cur - 1)); };
+  ed.append(nm, del); $('heroes').replaceChildren(...b, add, ed);
+}
+async function go(i) { save(); cur = i; S = heroes[i]; $('lvl').value = S.lvl; $('wish').value = S.wish; await loadClass(); }
+async function loadClass() {
+  stop(); findId++; const id = ++seq, want = S.cls; D = null; let r; try { r = await fetch('/api/data/' + want); } catch { r = { ok: false }; } if (id !== seq) return;
+  if (!r.ok) { T = []; const b = el('button', '', 'Опитай пак'); b.onclick = loadClass; $('trees').replaceChildren(el('p', '', NODATA), b); $('path').replaceChildren(); $('props').replaceChildren(); $('pane').replaceChildren(); return; }
+  const d = await r.json(); if (id !== seq) return; D = d; T = E.flat(D); gen = D.generated; notice = '';
+  const keys = new Set(T.map(x => x.key)); R = Object.fromEntries(Object.entries(S.ranks[want] || {}).filter(([k, v]) => keys.has(k) && v > 0)); O = S.order[want] || [];
+  if (!E.legal(T, R)) { R = {}; O = []; notice = 'Дървото се промени и старият ти билд вече не е валиден. Избери нов.'; }
+  if (O.some(o => !keys.has(o.key) || o.rank > T.find(x => x.key === o.key).max)) O = [];
+  const races = ['Horde', 'Alliance'].flatMap(f => (D.racials?.[f] || []).filter(x => x.classes.includes(A.CL[want])).map(x => [x.race, x.race]));
+  if (!races.some(x => x[0] === S.race)) S.race = races[0]?.[0] || ''; opt($('race'), races, S.race); S.st.race = S.race;
+  opt($('tree'), D.talents.trees.map((t, i) => [i, t.name]), S.tree);
+  const sides = [['none', 'Нищо друго']]; if (A.HEAL[want]) sides.push(['heal', 'Лекувам в дънжъни']); if (A.TANK[want]) sides.push(['tank', 'Танкувам в дънжъни']); sides.push(['dps', 'Правя демидж']);
+  if (!sides.some(s => s[0] === S.side)) S.side = 'none'; opt($('side'), sides, S.side); $('use').value = S.use; $('level').checked = S.level; $('cls').value = want;
+  document.documentElement.style.setProperty('--cls', COLOR[want]);
+  for (const e of document.querySelectorAll('.rg')) e.hidden = !rogue(); if (!rogue() && tab === 'dmg') tab = 'sim'; const hl = document.querySelector('[data-t=heal]'); hl.hidden = !A.HEAL[want]; if (hl.hidden && tab === 'heal') tab = 'sim';
+  P = []; BL = null; onKey = null; bar(); X.load(); draw(); props();
+}
+async function find() {
+  if (!D) return; const id = ++findId, cls = S.cls; $('props').replaceChildren(el('p', 'mut', READING), el('progress'));
+  try { const r = await (await fetch('/api/builds/' + cls)).json(); if (id !== findId || cls !== S.cls) return; BL = r; } catch { if (id === findId) $('props').replaceChildren(el('p', '', OFFLINE)); return; }
+  P = A.advise(T, BL.builds, prof()); props(); pane();
+}
+const sameR = r => E.sum(r) === E.sum(R) && Object.keys(r).every(k => r[k] === R[k]);
+function props() {
+  const list = P.map((b, i) => {
+    const d = el('div', 'prop' + (onKey === b && sameR(b.ranks) ? ' on' : '')); d.append(el('h3', '', b.title), el('div', 'pts', A.split(T, b.ranks).join(' / ')), el('p', '', b.why));
+    const u = el('ul'); for (const [ok, t] of b.checks) u.append(el('li', ok === true ? '' : ok === false ? 'no' : 'info', t)); d.append(u);
+    const row = el('div', 'row'), bt = el('button', i ? '' : 'primary', 'Сложи този билд'); bt.onclick = () => { onKey = b; X.clear(); run({ ...b.ranks }, b.order || []); }; row.append(bt, b.url ? link(b.url, b.site) : el('span', 'mut', b.site)); d.append(row); return d;
+  });
+  if (rogue()) {
+    const d = el('div', 'prop'); d.append(el('h3', '', 'Сметнат билд за Rogue'), el('p', '', 'Програмата пробва много билдове и търси най-много демидж за избраната цел.'));
+    const s = el('select'); opt(s, Object.entries(E.GOALS).map(([k, g]) => [k, g.name]), S.goal); s.setAttribute('aria-label', 'Цел'); s.onchange = () => { S.goal = s.value; save(); pane(); };
+    const row = el('div', 'row'), bt = el('button', '', 'Сметни'), pr = el('progress'); bt.id = 'calc'; bt.onclick = () => { onKey = null; run(null); }; pr.id = 'pbar'; pr.hidden = true; row.append(s, bt, pr); d.append(row); list.push(d);
+  }
+  if (!P.length) list.unshift(el('p', 'mut', BL ? 'За това дърво няма готов билд, който минава проверките. Сложи точките ръчно.' : 'Напиши какво искаш и натисни „Намери билд“.'));
+  if (LINKS) { const d = el('div', 'prop'), u = el('p'); d.append(el('h3', '', 'Билдове на други сайтове'), el('p', '', 'Отвори сайт и виж неговите билдове за този клас. Имат и за PvP, лекуване и вдигане на нива. Ако сайтът дава код, сложи го с „Сложи код“.')); for (const [n, h] of LINKS(S.cls)) u.append(link(h, n), ' '); d.append(u); list.push(d); }
+  $('props').replaceChildren(...list);
+}
+function draw() {
+  if (!D) return; const f = document.activeElement?.dataset?.k, w = []; if (notice) w.push(notice);
+  if (rogue()) {
+    const u = E.unknownRogue(D, E.KNOWN_ROGUE); if (u.length) w.push('Нови таланти, които още не влизат в сметките: ' + u.join(', ') + '.');
+    const b = E.build(D, T, Object.fromEntries(T.map(x => [x.key, x.max])), S.st, 60); if (b.warn.size) w.push('Текстът на тези се промени и числата им не се четат: ' + [...b.warn].join(', ') + '. Сметките са непълни.');
+  }
+  $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
+  const sp = A.split(T, R); $('sum').textContent = `${sp.join(' / ')}   ${E.sum(R)} от 51 точки`;
+  const nx = O.find(o => o.level === S.lvl), NS = 'http://www.w3.org/2000/svg';
+  $('trees').replaceChildren(...D.talents.trees.map((t, ti) => {
+    const box = el('div', 'tree'); box.append(el('h3', '', `${t.name} ${sp[ti]}`)); const gw = el('div', 'gw'), g = el('div', 'grid');
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 400 462'); svg.setAttribute('preserveAspectRatio', 'none');
+    for (const x of T.filter(x => x.tree === ti)) {
+      if (x.reqKey) {
+        const q = T.find(y => y.key === x.reqKey), l = document.createElementNS(NS, 'polyline'), X = c => c * 100 - 50, Y = r => r * 66 - 33;
+        l.setAttribute('points', `${X(q.col)},${Y(q.row)} ${X(x.col)},${Y(q.row)} ${X(x.col)},${Y(x.row)}`);
+        for (const [a, v] of [['fill', 'none'], ['stroke', (R[q.key] || 0) === q.max ? 'var(--cls)' : '#61727c'], ['stroke-width', '3'], ['vector-effect', 'non-scaling-stroke']]) l.setAttribute(a, v); svg.append(l);
+      }
+      const n = R[x.key] || 0, b = el('button', 'tal ' + (n === x.max ? 'full' : n ? 'some' : E.canAdd(T, R, x) ? '' : 'off') + (nx?.key === x.key ? ' nx' : ''));
+      b.dataset.k = x.key; b.style.gridRow = x.row; b.style.gridColumn = x.col; b.setAttribute('aria-label', `${x.name} ${n}/${x.max}`); b.append(icon(x), el('b', '', `${n}/${x.max}`));
+      const add = () => { if (E.canAdd(T, R, x)) { R[x.key] = n + 1; touched(); } }, rem = () => { if (E.canRemove(T, R, x)) { R[x.key] = n - 1; if (!R[x.key]) delete R[x.key]; touched(); } };
+      b.onclick = e => e.shiftKey || minus ? rem() : add(); b.oncontextmenu = e => { e.preventDefault(); rem(); }; b.onkeydown = e => { if (e.key === '-' || e.key === 'Delete') rem(); };
+      b.onmouseenter = b.onfocus = () => tip(b, `${x.name} ${n}/${x.max}\n${n ? x.desc[n - 1] : x.desc[0]}${n && n < x.max ? '\n\nСледващ ранг:\n' + x.desc[n] : ''}${x.req ? '\n\nИска: ' + x.req : ''}\n\n${TOUCH ? 'Докосване вдига. За махане включи „Махай точки“.' : 'Ляв бутон вдига, десен маха.'}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; g.append(b);
+    }
+    gw.append(svg, g); box.append(gw); return box;
+  }));
+  $('next').textContent = S.lvl < 10 ? 'Талантите започват от ниво 10' : nx ? `Ниво ${S.lvl}: вдигни ${nx.name} (${nx.rank}/${nx.max})` : 'Талантите по нива';
+  $('path').replaceChildren(...(O.length ? O.map(o => {
+    const x = T.find(y => y.key === o.key), b = el('button', 'st ' + (o.level < S.lvl ? 'done' : o.level === S.lvl ? 'now done' : 'todo'), String(o.level)), s = el('span'); s.append(icon(x)); b.append(s, `${o.rank}/${o.max}`); b.setAttribute('aria-label', `Ниво ${o.level}: ${o.name} ${o.rank}/${o.max}`);
+    b.onclick = () => { S.lvl = o.level; $('lvl').value = S.lvl; draw(); }; b.onmouseenter = b.onfocus = () => tip(b, `Ниво ${o.level}: ${o.name} ${o.rank}/${o.max}\n${x.desc[o.rank - 1]}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; return b;
+  }) : [el('p', 'mut', 'Избери билд или сложи точки и натисни „Подреди по нива“.')]));
+  const now = $('path').querySelector('.now'); if (now) $('path').scrollLeft = now.offsetLeft - $('path').offsetLeft - $('path').clientWidth / 2;
+  $('order').disabled = $('copy').disabled = !E.sum(R); pane(); save(); if (f) document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus();
+}
+function tip(b, t) { const e = $('tip'); e.textContent = t; e.hidden = false; const q = b.getBoundingClientRect(); e.style.left = Math.max(8, q.right + 330 > innerWidth ? q.left - 322 : q.right + 14) + 'px'; e.style.top = Math.max(8, Math.min(innerHeight - e.offsetHeight - 8, q.top)) + 'px'; }
+function touched() { stop(); X.clear(); O = []; onKey = null; $('tip').hidden = true; draw(); props(); }
+function table(h, rows) { const t = el('table'), r = el('tr'); h.forEach((x, i) => r.append(el('th', i ? 'n' : '', x))); t.append(r); for (const q of rows) { const tr = el('tr'); q.forEach((x, i) => { const td = el('td', i ? 'n' : ''); td.append(x); tr.append(td); }); t.append(tr); } return t; }
+const ST = [['ap', 'Attack Power'], ['crit', 'Крит % без таланти'], ['armor', 'Броня на целта'], ['mhMin', 'Дясна мин.'], ['mhMax', 'Дясна макс.'], ['mhSpeed', 'Дясна скорост'], ['mhDagger', 'Дясна е кама'], ['ohMin', 'Лява мин.'], ['ohMax', 'Лява макс.'], ['ohSpeed', 'Лява скорост'], ['ohDagger', 'Лява е кама']];
+function gear() {
+  const box = el('div', 'fields');
+  for (const [k, n] of ST) {
+    const c = typeof E.DEF[k] === 'boolean', l = el('label', c ? 'ck' : '', n), i = el('input'); i.type = c ? 'checkbox' : 'number'; if (c) i.checked = S.st[k]; else { i.value = S.st[k]; i.step = 'any'; i.min = k.endsWith('Speed') ? .5 : 0; }
+    i.onchange = () => { if (c) S.st[k] = i.checked; else { const v = Number(i.value); if (i.value === '' || !Number.isFinite(v) || v < Number(i.min)) { i.value = S.st[k]; return; } S.st[k] = v; } draw(); }; l.append(i); box.append(l);
+  }
+  return box;
+}
+const HOW = [['1. Взима истинските таланти', 'При пускане, и на всеки 6 часа докато работи, тегли всичките 9 класа от talentsforever.com. Те четат файловете на играта и добавят поправките на Blizzard. Счупени данни се отказват и остава старото копие.'], ['2. Разбира желанието ти', 'Търси ясни думи: клас, дърво, хил, танк, PvP, вдигане на нива. Това не е изкуствен интелект. Показва какво е разбрала в полетата и можеш да ги смениш.'], ['3. Събира билдове', 'Чете билдове от 7 сайта, най-много веднъж на ден за клас. Чете и кодове, и обикновен текст.'], ['4. Отхвърля невалидните', 'Всеки билд се пробва в сегашното дърво: точки, редове, изисквания. Ако Blizzard е сменила нещо и билдът вече не става, той отпада.'], ['5. Сравнява сайтовете', 'Гледа колко сайта дават почти същия билд (поне 80% еднакви точки). Два сайта може да са взели билда един от друг, така че това е добър знак, но не доказателство.'], ['6. Подрежда по нива', 'Ако сайтът дава ред, ползва него. Иначе слага първо основното дърво. При сметнат билд за Rogue първо идва това, което дава най-много демидж на точка. Всяка стъпка е позволена в играта.'], ['7. Смята демидж за всички класове', 'Ползва WoWSims Forever, безплатен симулатор с отворен код. Той работи на твоя компютър и играе хиляди боеве: умения, крит, пропуски, броня, мана и домашни любимци. Нова версия се търси веднъж на ден. Файлът се сравнява с контролната сума от GitHub и всеки стил се пробва, преди да се ползва. Ако новата версия не мине, остава старата.'], ['8. Пази от грешни таланти', 'Преди всяка сметка сравнява талантите на симулатора с тези в дървото. Ако се различават, спира и ти казва.'], ['9. Намира най-силния билд', 'Пуска всеки събран билд с едно и също снаряжение и ги подрежда. „Подобри билда“ мести точки една по една и пази само разлики, по-големи от случайната грешка.'], ['10. Смята лекуването', 'Взима числата от текста на умението, а помощта от Healing Power от файловете на играта. После добавя крита и талантите, чийто текст разбира. Другите изброява като несметнати. Не играе цял бой.'], ['11. Бърст на Rogue', 'Отделна собствена сметка за кратък бой. Приема, че всичко уцелва и че Eviscerate взима 3% от Attack Power на точка. Това не е потвърдено. За дълъг бой гледай симулатора.'], ['Какво не знае', 'Симулаторът е само за ниво 60 и не смята PvP. Под 60 помагат редът на талантите, уменията и лекуването за твоето ниво. Редът на бутоните и началното снаряжение са избрани от авторите на симулатора. Билд, който иска друг ред на бутоните, може да излезе по-слаб, отколкото е. Програмата не чете героя ти от играта.']];
+function pane() {
+  const p = $('pane'); for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.t === tab); if (!D) return;
+  if (X[tab]) return X[tab](p);
+  if (tab === 'dmg') {
+    const B = E.build(D, T, R, S.st, 60), q = E.simulate(B, E.GOALS[S.goal], 250);
+    return p.replaceChildren(gear(), el('h3', '', `${E.GOALS[S.goal].name}: ${F(q.dmg)} демидж средно на ниво 60`), el('p', 'mut', `Броня ${F(B.armor)}, през нея минава ${(B.k * 100).toFixed(1)}%. ${/^Orc/.test(S.race) ? 'Blood Fury е включен.' : 'Расата не променя тази сметка.'}`),
+      table(['Бутон', 'Секунда', 'Демидж'], q.log.map(e => [(e.cb ? 'Cold Blood + ' : '') + e.n + (e.cp ? ` (${e.cp.toFixed(1)} точки)` : ''), String(e.t), e.d ? F(e.d) : ''])), el('h3', '', 'Всяко умение след броня'), table(['Умение', 'Удар', 'Крит', 'Шанс за крит'], Object.entries(B.H).map(([k, h]) => [E.LABEL[k] + (k === 'ev' ? ' (5 точки)' : ''), F(h.hit), F(h.critHit), F(h.crit * 100) + '%'])));
+  }
+  if (tab === 'race') { const x = ['Horde', 'Alliance'].flatMap(f => D.racials?.[f] || []).find(x => x.race === S.race); return p.replaceChildren(...(x ? x.abilities.flatMap(a => [el('h3', '', a[0]), el('p', '', a[1])]) : [el('p', '', 'Няма данни за тази раса.')])); }
+  if (tab === 'src' && WEB) {
+    const bl = BL?.builds || []; return p.replaceChildren(el('p', '', 'Таланти и умения: talentsforever.com. Симулатор и основни билдове: WoWSims Forever. Има и билдове, сметнати тук със същия симулатор, и билдове от други сайтове.'), ...(bl.length ? [table(['Билд', 'Точки', 'Демидж в секунда'], bl.map(b => [b.url ? link(b.url, b.site + ': ' + b.label) : b.site + ': ' + b.label, A.split(T, b.ranks).join(' / '), b.dps ? F(b.dps) : '']))] : [el('p', '', 'Натисни „Намери билд“, за да видиш билдовете.')]));
+  }
+  if (tab === 'src') {
+    if (!BL) return p.replaceChildren(el('p', '', 'Натисни „Намери билд“, за да прочета сайтовете.')); const c = {}; for (const b of BL.builds) c[b.site] = (c[b.site] || 0) + 1;
+    const bt = el('button', '', 'Прочети сайтовете пак'); bt.onclick = async () => { bt.disabled = true; bt.textContent = 'Чета…'; const cls = S.cls; try { const r = await (await fetch('/api/builds/' + cls, { method: 'POST', headers: { 'x-planner': '1' } })).json(); if (cls === S.cls) { BL = r; P = A.advise(T, BL.builds, prof()); props(); } } catch {} pane(); };
+    return p.replaceChildren(el('p', '', `Прочетени ${BL.pages || 0} страници на ${BL.when ? new Date(BL.when).toLocaleString('bg-BG') : '?'}. ${BL.builds.length} билда минаха, ${BL.rejected || 0} не отговарят на сегашното дърво или не бяха разчетени.`), table(['Сайт', 'Билдове'], Object.entries(c).sort((a, b) => b[1] - a[1]).map(([s, n]) => [link('https://' + s, s), String(n)])), ...(BL.errors || []).map(x => el('p', 'mut', 'Не се отвори: ' + x)), bt);
+  }
+  if (tab === 'chg') { const m = changes.filter(c => c.cls === S.cls); return p.replaceChildren(...(m.length ? m.flatMap(c => [el('h3', '', new Date(c.when).toLocaleString('bg-BG')), ...c.changes.map(x => el('p', '', x))]) : [el('p', '', 'Още няма засечени промени за този клас. Когато данните се сменят, тук ще видиш какво е било и какво е станало.')])); }
+  p.replaceChildren(...HOW.map(h => HOWWEB[h[0].split(' ')[0]] || h).flatMap(([a, b]) => [el('h3', '', a), el('p', '', b)]));
+}
+function stop() { worker?.terminate(); worker = null; const b = $('pbar'); if (b) b.hidden = true; if ($('calc')) $('calc').disabled = false; }
+function run(target, prio = []) {
+  if (!D) return; stop(); const id = ++job; worker = new Worker('worker.js', { type: 'module' }); if (!target && $('pbar')) { $('pbar').hidden = false; $('pbar').removeAttribute('value'); $('calc').disabled = true; }
+  worker.onmessage = ({ data: m }) => { if (m.id !== id) return; if (m.p) { if ($('pbar')) $('pbar').value = m.p; return; } stop(); if (m.error) notice = 'Грешка в сметката: ' + m.error; else { notice = ''; R = m.target; O = m.order; if (!target) tab = 'dmg'; } draw(); props(); };
+  worker.onerror = () => { stop(); notice = 'Сметката не можа да тръгне.'; draw(); };
+  worker.postMessage({ id, d: { talents: D.talents, spell_desc: D.spell_desc }, st: { ...S.st }, goal: S.goal, rogue: rogue(), published: !!onKey, target, prio });
+}
+async function status(first) {
+  try {
+    const s = await (await fetch('/api/status')).json(); if (s.sim.version !== status.sv) { const had = status.sv !== undefined; status.sv = s.sim.version; if (had && D) X.load(); }
+    const c = s.classes[S.cls];
+    $('status').textContent = s.running ? 'Проверявам за промени…' : c?.error ? `Няма връзка с източника. Ползвам данни от ${gen || '?'}.` : s.checked ? `Проверено ${new Date(s.checked).toLocaleString('bg-BG')}, данни от ${c?.generated || '?'}${s.sim.version ? ', симулатор ' + s.sim.version : s.sim.running ? ', симулаторът се тегли' : ''}` : '';
+    if (!s.running && s.checked !== status.last) { // reload the trees only when the data really changed
+      const old = status.chg; status.last = s.checked; changes = await (await fetch('/api/changes')).json(); status.chg = changes[0]?.when;
+      if (!D || (!first && old !== status.chg)) await loadClass(); else if (!X.state.busy) pane();
+    }
+  } catch { $('status').textContent = STOPPED; }
+}
+opt($('cls'), Object.entries(A.CL), S.cls); $('lvl').value = S.lvl; $('wish').value = S.wish;
+$('cls').onchange = async e => { save(); S.cls = e.target.value; S.wish = $('wish').value = ''; S.tree = A.DMG[S.cls]; S.side = 'none'; await loadClass(); };
+$('race').onchange = e => { S.race = S.st.race = e.target.value; X.clear(); draw(); };
+$('lvl').onchange = e => { S.lvl = Math.max(1, Math.min(60, Math.round(Number(e.target.value)) || 60)); e.target.value = S.lvl; bar(); draw(); };
+const refind = () => { X.clear(); save(); pane(); if (BL) find(); };
+$('tree').onchange = e => { S.tree = +e.target.value; refind(); }; $('use').onchange = e => { S.use = e.target.value; refind(); }; $('side').onchange = e => { S.side = e.target.value; refind(); }; $('level').onchange = e => { S.level = e.target.checked; refind(); };
+$('go').onclick = async () => {
+  S.wish = $('wish').value.trim();
+  if (S.wish) { const u = A.understand(S.wish, { cls: S.cls }); save(); S.cls = u.cls; Object.assign(S, { tree: u.tree, use: u.use, side: u.side, level: u.level }); await loadClass(); if (u.impossible) { notice = `${A.CL[u.cls]} не може да ${u.impossible === 'heal' ? 'лекува' : 'танкува'}.`; draw(); } }
+  await find();
+};
+if (TOUCH) { $('minus').hidden = false; $('minus').onclick = () => { minus = !minus; $('minus').setAttribute('aria-pressed', minus); $('minus').classList.toggle('primary', minus); }; }
+$('order').onclick = () => { onKey = null; run({ ...R }); }; $('reset').onclick = () => { R = {}; notice = ''; touched(); };
+$('copy').onclick = async () => { const c = toCode(D, R); try { await navigator.clipboard.writeText(c); $('copy').textContent = 'Копирано'; setTimeout(() => $('copy').textContent = 'Копирай код', 1500); } catch { prompt('Код на билда:', c); } };
+$('paste').onclick = () => { if (!D) return; const c = prompt('Сложи код на билд за ' + A.CL[S.cls] + ':'); if (c == null) return; const q = fromCode(D, T, c); if (!q) { notice = 'Този код не става за сегашното дърво.'; return draw(); } R = q; notice = ''; touched(); };
+$('upd').onclick = async () => { $('upd').disabled = true; $('status').textContent = 'Проверявам за промени…'; try { await fetch('/api/update', { method: 'POST', headers: { 'x-planner': '1' } }); } catch {} await status(); $('upd').disabled = false; };
+for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { tab = b.dataset.t; pane(); save(); };
+await loadClass(); await status(true); if (!WEB) setInterval(status, 15000);

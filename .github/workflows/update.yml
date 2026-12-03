@@ -1,0 +1,78 @@
+name: Update the website
+on:
+  schedule: [{ cron: '17 4 * * *' }]
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: update, cancel-in-progress: false }
+jobs:
+  build: # runs other people's code, so it has no passwords and cannot change the repository
+    runs-on: windows-latest
+    timeout-minutes: 200
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 24, package-manager-cache: false }
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with: { go-version: '1.27.x', cache: false }
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with: { path: 'data/builds-*.json', key: 'builds-${{ github.run_id }}', restore-keys: builds- }
+      - name: Get the last working simulator
+        shell: bash
+        run: |
+          if git fetch --depth 1 origin cdn; then mkdir -p web/sim && git archive FETCH_HEAD | tar x -C web/sim; fi
+      - run: node web/refresh.mjs
+      - run: node web/wasm.mjs work
+      - run: node web/build.mjs --ours-if-needed
+      - run: node web/check.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          include-hidden-files: false
+          path: |
+            data
+            !data/builds-*.json
+            web/sim
+            web/ours.json
+            web/dist
+  publish: # a fresh machine: only copies the finished files
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with: { name: site, path: in }
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 24, package-manager-cache: false }
+      - run: npm ci --ignore-scripts
+        working-directory: web/deploy
+      - name: Publish
+        working-directory: web
+        env: { KEY: '${{ secrets.FIREBASE_KEY }}', PROJECT: '${{ vars.FIREBASE_PROJECT }}' }
+        run: |
+          rm -rf dist && cp -r ../in/web/dist dist
+          # the simulator goes to its own branch with one commit, so the repository does not grow
+          rm -rf "$RUNNER_TEMP/cdn" && mkdir "$RUNNER_TEMP/cdn" && cp -r ../in/web/sim/. "$RUNNER_TEMP/cdn/"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/idx"
+          git -C "$RUNNER_TEMP/cdn" --git-dir="$GITHUB_WORKSPACE/.git" --work-tree=. add -f -A .
+          TREE=$(git write-tree); unset GIT_INDEX_FILE
+          SHA=$(git commit-tree "$TREE" -m "Simulator files")
+          git push --force origin "$SHA:refs/heads/cdn"
+          CDN="https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$SHA/lib.wasm.gz" node -e 'const fs=require("fs"),f="dist/data/site.json",s=JSON.parse(fs.readFileSync(f));s.cdn=process.env.CDN;fs.writeFileSync(f,JSON.stringify(s))'
+          umask 077; printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json" ./deploy/node_modules/.bin/firebase deploy --only hosting --project "$PROJECT" --non-interactive
+          rm -f "$RUNNER_TEMP/key.json"
+      - name: Save the new data
+        run: |
+          cp -r in/data/. data/ && cp in/web/ours.json web/ours.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data web/ours.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily update"
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done; exit 1

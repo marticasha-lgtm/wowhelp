@@ -1,0 +1,10 @@
+engine/
+web/dist/
+work/
+in/
+node_modules/
+.firebase/
+*key*.json
+data/builds-*.json
+data/*.tmp
+web/sim/
