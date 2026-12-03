@@ -51,7 +51,7 @@ jobs:
         working-directory: web/deploy
       - name: Publish
         working-directory: web
-        env: { KEY: '${{ secrets.FIREBASE_KEY }}', PROJECT: '${{ vars.FIREBASE_PROJECT }}' }
+        env: { KEY: '${{ secrets.FIREBASE_KEY }}', PROJECT: wowhelpbg }
         run: |
           rm -rf dist && cp -r ../in/web/dist dist
           # the simulator goes to its own branch with one commit, so the repository does not grow
