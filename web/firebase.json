@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "wowhelp",
+    "site": "wowhelpbg",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*"],
     "headers": [
