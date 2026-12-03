@@ -40,7 +40,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions: { contents: write }
+    permissions: { contents: write, id-token: write }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
@@ -49,9 +49,13 @@ jobs:
         with: { node-version: 24, package-manager-cache: false }
       - run: npm ci --ignore-scripts
         working-directory: web/deploy
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: wowhelpbg
+          workload_identity_provider: projects/202547255244/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-deploy@wowhelpbg.iam.gserviceaccount.com
       - name: Publish
         working-directory: web
-        env: { KEY: '${{ secrets.FIREBASE_KEY }}', PROJECT: wowhelpbg }
         run: |
           rm -rf dist && cp -r ../in/web/dist dist
           # the simulator goes to its own branch with one commit, so the repository does not grow
@@ -64,9 +68,7 @@ jobs:
           SHA=$(git commit-tree "$TREE" -m "Simulator files")
           git push --force origin "$SHA:refs/heads/cdn"
           CDN="https://cdn.jsdelivr.net/gh/$GITHUB_REPOSITORY@$SHA/lib.wasm.gz" node -e 'const fs=require("fs"),f="dist/data/site.json",s=JSON.parse(fs.readFileSync(f));s.cdn=process.env.CDN;fs.writeFileSync(f,JSON.stringify(s))'
-          umask 077; printf '%s' "$KEY" > "$RUNNER_TEMP/key.json"
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/key.json" ./deploy/node_modules/.bin/firebase deploy --only hosting --project "$PROJECT" --non-interactive
-          rm -f "$RUNNER_TEMP/key.json"
+          ./deploy/node_modules/.bin/firebase deploy --only hosting --project wowhelpbg --non-interactive
       - name: Save the new data
         run: |
           cp -r in/data/. data/ && cp in/web/ours.json web/ours.json
