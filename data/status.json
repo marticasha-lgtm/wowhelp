@@ -1,0 +1,47 @@
+{
+ "warrior": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "paladin": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "hunter": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "rogue": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "priest": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "shaman": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "mage": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "warlock": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ },
+ "druid": {
+  "ok": true,
+  "error": null,
+  "when": "2026-12-03T21:10:30.192Z"
+ }
+}
