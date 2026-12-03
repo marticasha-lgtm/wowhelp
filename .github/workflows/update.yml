@@ -2,6 +2,7 @@ name: Update the website
 on:
   schedule: [{ cron: '17 4 * * *' }]
   workflow_dispatch:
+  push: { branches: [main], paths: ['public/**', 'web/**', '!web/ours.json', '.github/workflows/update.yml'] }
 permissions: {}
 concurrency: { group: update, cancel-in-progress: false }
 jobs:

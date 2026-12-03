@@ -1,4 +1,4 @@
-import { WEB, LINKS, HOWWEB, OFFLINE, STOPPED, NODATA, READING, iconSrc } from './env.js';
+import { WEB, LINKS, HOWWEB, OFFLINE, STOPPED, NODATA, READING, iconSrc, iconAlt } from './env.js';
 import * as E from './engine.js';
 import * as A from './advise.js';
 import { setup, toCode, fromCode } from './more.js';
@@ -14,18 +14,20 @@ const TOUCH = matchMedia('(pointer:coarse)').matches; let minus = false;
 const save = () => { if (D) { S.ranks[S.cls] = R; S.order[S.cls] = O; } try { localStorage.planner3 = JSON.stringify({ heroes, cur, tab }); } catch {} };
 const rogue = () => S.cls === 'rogue', F = n => Math.round(n).toLocaleString('bg-BG'), prof = () => ({ cls: S.cls, tree: S.tree, use: S.use, side: S.side, level: S.level });
 const opt = (s, l, v) => { s.replaceChildren(...l.map(([a, b]) => { const o = el('option', '', b); o.value = a; return o; })); s.value = v; };
-const icon = x => { const im = el('img'); im.alt = ''; im.src = iconSrc(x); im.onerror = () => im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); return im; };
+const icon = x => { const im = el('img'); im.alt = ''; im.src = iconSrc(x); im.onerror = () => { const a = iconAlt(x); if (a && im.src !== a) im.src = a; else im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); }; return im; };
+const clsIcon = c => icon({ icon: 'classicon_' + c, name: A.CL[c] });
 const link = (u, t) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
 
 const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(),
   apply: r => { onKey = null; notice = ''; X.clear(); R = r; O = []; run({ ...r }); },
   async readBuilds() { const cls = S.cls, r = await (await fetch('/api/builds/' + cls)).json(); if (cls === S.cls) BL = r; } });
 function bar() {
-  const b = heroes.map((h, i) => { const e = el('button', 'hero' + (i === cur ? ' on' : '')); e.style.setProperty('--h', COLOR[h.cls]); e.append(el('b', '', h.name || 'Герой'), el('span', '', `${A.CL[h.cls]}, ниво ${h.lvl}`)); e.onclick = () => go(i); e.setAttribute('aria-pressed', i === cur); return e; });
+  const b = heroes.map((h, i) => { const e = el('button', 'hero' + (i === cur ? ' on' : '')); e.style.setProperty('--h', COLOR[h.cls]); const w = el('span'); w.append(el('b', '', h.name || 'Герой'), el('small', '', `${A.CL[h.cls]}, ниво ${h.lvl}`)); e.append(clsIcon(h.cls), w); e.onclick = () => go(i); e.setAttribute('aria-pressed', i === cur); return e; });
   const add = el('button', 'hero add', '+ Нов герой'); add.onclick = () => { save(); heroes.push(fresh({ name: 'Герой ' + (heroes.length + 1), lvl: 10, heal: { hp: 0, crit: 5 } })); go(heroes.length - 1); };
   const ed = el('span', 'hedit'), nm = el('input'); nm.value = S.name; nm.maxLength = 24; nm.setAttribute('aria-label', 'Име на героя'); nm.onchange = () => { S.name = nm.value.trim() || 'Герой'; save(); bar(); };
   const del = el('button', '', 'Изтрий героя'); del.disabled = heroes.length < 2; del.onclick = () => { if (!confirm(`Да изтрия ли „${S.name}“ и билдовете му? Не може да се върне.`)) return; heroes.splice(cur, 1); D = null; go(Math.max(0, cur - 1)); };
   ed.append(nm, del); $('heroes').replaceChildren(...b, add, ed);
+  $('classes').replaceChildren(...Object.entries(A.CL).map(([c, n]) => { const e = el('button', c === S.cls ? 'on' : ''); e.style.setProperty('--h', COLOR[c]); e.append(clsIcon(c), el('span', '', n)); e.setAttribute('aria-pressed', c === S.cls); e.onclick = () => { if (c !== S.cls) { $('cls').value = c; $('cls').onchange({ target: $('cls') }); } }; return e; }));
 }
 async function go(i) { save(); cur = i; S = heroes[i]; $('lvl').value = S.lvl; $('wish').value = S.wish; await loadClass(); }
 async function loadClass() {
@@ -72,23 +74,27 @@ function draw() {
     const b = E.build(D, T, Object.fromEntries(T.map(x => [x.key, x.max])), S.st, 60); if (b.warn.size) w.push('Текстът на тези се промени и числата им не се четат: ' + [...b.warn].join(', ') + '. Сметките са непълни.');
   }
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
-  const sp = A.split(T, R); $('sum').textContent = `${sp.join(' / ')}   ${E.sum(R)} от 51 точки`;
+  const sp = A.split(T, R); $('sum').textContent = `${sp.join(' / ')}   ${E.sum(R)} от 51 точки`; banner(sp);
   const nx = O.find(o => o.level === S.lvl), NS = 'http://www.w3.org/2000/svg';
   $('trees').replaceChildren(...D.talents.trees.map((t, ti) => {
-    const box = el('div', 'tree'); box.append(el('h3', '', `${t.name} ${sp[ti]}`)); const gw = el('div', 'gw'), g = el('div', 'grid');
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 400 462'); svg.setAttribute('preserveAspectRatio', 'none');
+    const box = el('div', 'tree'), hd = el('div', 'th'), hn = el('div'), bg = icon(t), zero = el('button', 'zero', '↺'); bg.className = 'bg'; const first = [1, 2, 3, 4, 5, 6].find(r => sp[ti] < r * 5);
+    zero.title = 'Изчисти ' + t.name; zero.setAttribute('aria-label', zero.title); zero.disabled = !sp[ti]; zero.onclick = () => { for (const x of T) if (x.tree === ti) delete R[x.key]; notice = ''; touched(); };
+    hn.append(el('h3', '', t.name), el('small', '', first ? `следващ ред на ${first * 5} точки` : 'всички редове са отворени')); hd.append(icon(t), hn, el('b', sp[ti] ? 'has' : '', String(sp[ti])), zero); box.append(bg, hd); const gw = el('div', 'gw'), g = el('div', 'grid');
+    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 248 504');
     for (const x of T.filter(x => x.tree === ti)) {
       if (x.reqKey) {
-        const q = T.find(y => y.key === x.reqKey), l = document.createElementNS(NS, 'polyline'), X = c => c * 100 - 50, Y = r => r * 66 - 33;
-        l.setAttribute('points', `${X(q.col)},${Y(q.row)} ${X(x.col)},${Y(q.row)} ${X(x.col)},${Y(x.row)}`);
-        for (const [a, v] of [['fill', 'none'], ['stroke', (R[q.key] || 0) === q.max ? 'var(--cls)' : '#61727c'], ['stroke-width', '3'], ['vector-effect', 'non-scaling-stroke']]) l.setAttribute(a, v); svg.append(l);
+        const q = T.find(y => y.key === x.reqKey), l = document.createElementNS(NS, 'polyline'), X = c => c * 62 - 31, Y = r => r * 72 - 36, on = (R[q.key] || 0) === q.max, side = q.row === x.row ? Math.sign(x.col - q.col) : 0, ex = X(x.col) - side * 26, ey = Y(x.row) - (side ? 0 : 26), p = document.createElementNS(NS, 'polygon');
+        l.setAttribute('points', `${X(q.col)},${Y(q.row)} ${X(x.col)},${Y(q.row)} ${ex - side * 7},${ey - (side ? 0 : 7)}`);
+        p.setAttribute('points', side ? `${ex},${ey} ${ex - side * 9},${ey - 6} ${ex - side * 9},${ey + 6}` : `${ex},${ey} ${ex - 6},${ey - 9} ${ex + 6},${ey - 9}`); p.setAttribute('fill', on ? 'var(--cls)' : '#8a8f98'); svg.append(p);
+        for (const [a, v] of [['fill', 'none'], ['stroke', on ? 'var(--cls)' : '#8a8f98'], ['stroke-width', '3']]) l.setAttribute(a, v); svg.append(l);
       }
-      const n = R[x.key] || 0, b = el('button', 'tal ' + (n === x.max ? 'full' : n ? 'some' : E.canAdd(T, R, x) ? '' : 'off') + (nx?.key === x.key ? ' nx' : ''));
+      const n = R[x.key] || 0, b = el('button', 'tal ' + (n === x.max ? 'full' : n ? 'some' : E.canAdd(T, R, x) ? 'can' : 'off') + (nx?.key === x.key ? ' nx' : ''));
       b.dataset.k = x.key; b.style.gridRow = x.row; b.style.gridColumn = x.col; b.setAttribute('aria-label', `${x.name} ${n}/${x.max}`); b.append(icon(x), el('b', '', `${n}/${x.max}`));
       const add = () => { if (E.canAdd(T, R, x)) { R[x.key] = n + 1; touched(); } }, rem = () => { if (E.canRemove(T, R, x)) { R[x.key] = n - 1; if (!R[x.key]) delete R[x.key]; touched(); } };
       b.onclick = e => e.shiftKey || minus ? rem() : add(); b.oncontextmenu = e => { e.preventDefault(); rem(); }; b.onkeydown = e => { if (e.key === '-' || e.key === 'Delete') rem(); };
       b.onmouseenter = b.onfocus = () => tip(b, `${x.name} ${n}/${x.max}\n${n ? x.desc[n - 1] : x.desc[0]}${n && n < x.max ? '\n\nСледващ ранг:\n' + x.desc[n] : ''}${x.req ? '\n\nИска: ' + x.req : ''}\n\n${TOUCH ? 'Докосване вдига. За махане включи „Махай точки“.' : 'Ляв бутон вдига, десен маха.'}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; g.append(b);
     }
+    for (let r = 1; r < 7; r++) { const m = el('span', 'gate g' + r + (sp[ti] >= r * 5 ? ' met' : ''), r === first ? `${sp[ti]}/${r * 5}` : String(r * 5)); m.setAttribute('aria-hidden', 'true'); gw.append(m); }
     gw.append(svg, g); box.append(gw); return box;
   }));
   $('next').textContent = S.lvl < 10 ? 'Талантите започват от ниво 10' : nx ? `Ниво ${S.lvl}: вдигни ${nx.name} (${nx.rank}/${nx.max})` : 'Талантите по нива';
@@ -99,7 +105,13 @@ function draw() {
   const now = $('path').querySelector('.now'); if (now) $('path').scrollLeft = now.offsetLeft - $('path').offsetLeft - $('path').clientWidth / 2;
   $('order').disabled = $('copy').disabled = !E.sum(R); pane(); save(); if (f) document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus();
 }
-function tip(b, t) { const e = $('tip'); e.textContent = t; e.hidden = false; const q = b.getBoundingClientRect(); e.style.left = Math.max(8, q.right + 330 > innerWidth ? q.left - 322 : q.right + 14) + 'px'; e.style.top = Math.max(8, Math.min(innerHeight - e.offsetHeight - 8, q.top)) + 'px'; }
+function banner(sp) {
+  const b = $('banner'), n = E.sum(R), left = 51 - n, txt = el('div', 'bt'), bars = el('div', 'bb'), bg = clsIcon(S.cls); bg.className = 'bg'; b.dataset.c = S.cls;
+  txt.append(el('h2', '', A.CL[S.cls]), el('p', '', n ? `${D.talents.trees[A.mainTree(T, R)]?.name || ''}, ${sp.join(' / ')}. ${left ? `Остават ${left} точки.` : 'Всички точки са сложени.'} Нужно ниво: ${n + 9}.` : 'Още няма точки. Натисни талант или избери предложение.'));
+  D.talents.trees.forEach((t, i) => { const r = el('div', 'br'), k = el('span', 'bk'), f = el('i'); f.style.width = Math.min(100, sp[i] / 51 * 100) + '%'; k.append(f); r.append(icon(t), k, el('b', '', String(sp[i]))); r.title = t.name; bars.append(r); });
+  b.replaceChildren(bg, clsIcon(S.cls), txt, bars);
+}
+function tip(b, t) { const e = $('tip'), [h, ...rest] = t.split('\n'); e.replaceChildren(el('b', '', h), rest.join('\n')); e.hidden = false; const q = b.getBoundingClientRect(); e.style.left = Math.max(8, q.right + 330 > innerWidth ? q.left - 322 : q.right + 14) + 'px'; e.style.top = Math.max(8, Math.min(innerHeight - e.offsetHeight - 8, q.top)) + 'px'; }
 function touched() { stop(); X.clear(); O = []; onKey = null; $('tip').hidden = true; draw(); props(); }
 function table(h, rows) { const t = el('table'), r = el('tr'); h.forEach((x, i) => r.append(el('th', i ? 'n' : '', x))); t.append(r); for (const q of rows) { const tr = el('tr'); q.forEach((x, i) => { const td = el('td', i ? 'n' : ''); td.append(x); tr.append(td); }); t.append(tr); } return t; }
 const ST = [['ap', 'Attack Power'], ['crit', 'Крит % без таланти'], ['armor', 'Броня на целта'], ['mhMin', 'Дясна мин.'], ['mhMax', 'Дясна макс.'], ['mhSpeed', 'Дясна скорост'], ['mhDagger', 'Дясна е кама'], ['ohMin', 'Лява мин.'], ['ohMax', 'Лява макс.'], ['ohSpeed', 'Лява скорост'], ['ohDagger', 'Лява е кама']];

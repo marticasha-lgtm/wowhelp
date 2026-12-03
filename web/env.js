@@ -4,7 +4,8 @@ import { SIZE } from './simpool.js';
 export const WEB = true, SPEED = SIZE >= 6 ? .25 : .12, stopSim = cancel;
 export const OFFLINE = 'Няма връзка със сайта. Провери интернета и опитай пак.', STOPPED = 'Няма връзка със сайта.', NODATA = 'Данните не се заредиха. Провери интернета и презареди страницата.';
 export const READING = 'Зареждам билдовете.', COMPARING = 'Пробвам всеки билд';
-export const iconSrc = x => draw(x.icon, x.name);
+// the game's own icons; our drawn sign only when the picture does not load
+export const iconSrc = x => `https://wow.zamimg.com/images/wow/icons/large/${encodeURIComponent(x.icon)}.jpg`, iconAlt = x => draw(x.icon, x.name);
 export const LINKS = c => [['talentsforever.com', `https://talentsforever.com/${c}/builds`], ['wowforever.be', `https://wowforever.be/classes/${c}/`], ['wowforeverbuilds.com', `https://wowforeverbuilds.com/guides/${c}`], ['damagemeters.com', `https://damagemeters.com/forever/builds/${c}`]];
 export const HOWWEB = {
   '1.': ['1. Взима истинските таланти', 'Данните са от talentsforever.com и се проверяват автоматично. Те четат файловете на играта и добавят поправките на Blizzard. Датата е горе вдясно.'],

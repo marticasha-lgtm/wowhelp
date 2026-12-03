@@ -1,4 +1,4 @@
-// Our own simple signs for talents, so no pictures from the game are copied.
+// Our own simple signs, shown when a game icon cannot be loaded.
 const G = {
   sword: '<path d="M18 46l5-5m-7-1l8 8M22 42L46 16l4-4-1 6-24 26z"/>', swords: '<path d="M14 14l28 30m4-6l-8 8m8 4l-6-6M50 14L22 44m-4-6l8 8m-8 4l6-6"/>', dagger: '<path d="M20 44l6-6m-8 0l8 8M24 40L44 14l2-2-1 5-17 26zM16 48l4-4"/>',
   axe: '<path d="M18 50L40 18M36 12c10 0 16 8 14 18-6-1-10-3-16-8z"/>', mace: '<path d="M16 48l20-20M34 14l16 16-8 6-14-14z"/>', bow: '<path d="M18 12c24 4 34 16 34 36M18 12l34 36M14 50L44 20m-8 0h8v8"/>', gun: '<path d="M10 24h40v6H28l-4 10h-8l2-10h-8zM40 24v-5"/>', staff: '<path d="M18 52L40 24"/><circle cx="44" cy="18" r="7"/>',
