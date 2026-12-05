@@ -1,24 +1,67 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forever Planner</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
-<header><h1>Forever Planner</h1><div id="status" role="status"></div><button id="upd">Обнови данните</button></header>
-<nav id="classes" aria-label="Клас"></nav>
+<div class="app">
+<header class="masthead"><h1>Forever Planner</h1>
 <nav id="mainnav" class="mainnav" aria-label="Раздели">
-  <button data-v="talents" class="on">Таланти и билдове</button>
+  <button data-v="talents" class="on">Таланти</button>
   <button data-v="sim">Симулатор</button>
   <button data-v="gear">Снаряжение</button>
   <button data-v="heal" id="nav-heal">Лекуване</button>
   <button data-v="kit">Умения и макроси</button>
-  <button data-v="info" class="nav-right">Инфо и промени</button>
+  <button data-v="info">Промени</button>
 </nav>
-<div id="view-talents">
-<nav id="heroes" aria-label="Моите герои"></nav>
-<section id="ask"><div class="askbox"><div class="askrow"><input id="wish" type="text" placeholder="Напиши какво искаш… напр. „прийст на шадоу, докато вдигам нива лекувам в дънжъни“" aria-label="Какво искаш да играеш?"><button id="go" class="primary">Намери билд</button></div>
-<div class="barline"><div id="chips" class="chips" aria-label="Бърз избор"></div>
-<div class="quickmeta"><label>Раса<select id="race"></select></label><label>Ниво<input id="lvl" type="number" min="1" max="60"></label><button id="moref" type="button" class="ghost">⚙ Още филтри</button></div></div>
-<div id="got" class="fields" hidden><label hidden>Клас<select id="cls"></select></label><label>Дърво<select id="tree"></select></label><label>За какво<select id="use"><option value="pve">Дънжъни и рейдове</option><option value="pvp">PvP</option></select></label><label>Също така<select id="side"></select></label><label class="ck"><input type="checkbox" id="level">Вдигам нива</label></div></div></section>
-<div id="warn" role="alert" hidden></div>
-<div id="work"><section id="left"><h2>Препоръчани билдове</h2><div id="props"></div></section>
-<section id="mid"><div id="banner"></div><div class="treehead"><h2 id="sum"></h2><span><input id="tsearch" type="search" placeholder="Търси талант…" aria-label="Търси талант"><button id="order">Подреди по нива</button><button id="share">Сподели линк</button><button id="copy">Копирай код</button><button id="paste">Сложи код</button><button id="minus" hidden aria-pressed="false">Махай точки</button><button id="reset">Изчисти</button></span></div><div id="trees"></div><div id="road"><h2 id="next"></h2><div id="path" tabindex="0" aria-label="Талантите по нива"></div></div></section></div>
+<div id="status" role="status" hidden></div><button id="upd">Обнови данните</button></header>
+
+<div class="topbar">
+  <nav id="classes" aria-label="Клас"></nav>
+  <div id="ctrlbar" class="controls">
+    <label>Ниво <input id="lvl" type="number" min="1" max="60"></label>
+    <label>Раса <select id="race"></select></label>
+    <span id="heroes" class="herobar" aria-label="Моите герои"></span>
+    <button id="reset">↺ Изчисти</button>
+    <button id="share">Сподели линк</button>
+    <button id="copy">Копирай код</button>
+    <button id="paste">Сложи код</button>
+    <button id="minus" hidden aria-pressed="false">Махай точки</button>
+    <span class="spacer"></span>
+    <button id="cmpBtn" type="button" aria-pressed="false" title="Показва кои таланти са нови или променени спрямо Classic">Сравни с Classic</button>
+    <input id="tsearch" type="search" placeholder="Търси талант…" aria-label="Търси талант">
+  </div>
 </div>
-<section id="more" hidden><div id="subtabs" class="subtabs" hidden></div><div id="pane"></div></section>
+
+<div id="view-talents">
+  <div id="banner" class="banner"></div>
+  <div id="warn" role="alert" hidden></div>
+  <div class="tstatus">
+    <strong>Таланти</strong>
+    <button id="order">Подреди по нива</button>
+    <div id="sum" class="tsum"></div>
+  </div>
+  <div id="clegend" class="clegend" hidden>
+    <span class="k"><b class="kb new">N</b>Нов във Forever</span>
+    <span class="k"><b class="kb changed">C</b>Променен</span>
+    <span class="k"><b class="kb moved">M</b>Преместен</span>
+    <span class="knote">Посочи талант с мишката за стария Classic текст</span>
+  </div>
+  <div id="trees" class="trees"></div>
+
+  <section id="builds-sec" class="fold">
+    <div class="fhead">
+      <h2>Препоръчани билдове</h2>
+      <div id="chips" class="chips" aria-label="Бърз избор"></div>
+      <div class="askrow"><input id="wish" type="text" placeholder="Опиши какво търсиш… напр. „прийст шадоу за нива“" aria-label="Какво искаш да играеш?"><button id="go" class="primary">Намери</button><button id="moref" type="button" class="ghost" title="Още филтри">⚙</button></div>
+    </div>
+    <div id="got" class="fields" hidden><label hidden>Клас<select id="cls"></select></label><label>Дърво<select id="tree"></select></label><label>За какво<select id="use"><option value="pve">Дънжъни и рейдове</option><option value="pvp">PvP</option></select></label><label>Също така<select id="side"></select></label><label class="ck"><input type="checkbox" id="level">Вдигам нива</label></div>
+    <div id="props"></div>
+  </section>
+
+  <section id="road" class="fold">
+    <div class="fhead"><h2 id="next"></h2></div>
+    <div id="path" tabindex="0" aria-label="Талантите по нива"></div>
+  </section>
+</div>
+
+<section id="more" class="fold morepane" hidden><div id="subtabs" class="subtabs" hidden></div><div id="pane"></div></section>
+
 <footer>Таланти и умения: <a href="https://talentsforever.com" target="_blank" rel="noopener">talentsforever.com</a> (CC BY 4.0). Симулатор: <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims Forever</a> (MIT). Имената, иконите и текстовете са на Blizzard Entertainment.</footer>
+</div>
 <div id="tip" hidden></div><script type="module" src="app.js"></script></body></html>
