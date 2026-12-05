@@ -67,3 +67,31 @@ export function advise(T, builds, p) {
   add(p.use === 'pvp' ? 'На 60 за PvP' : 'На 60 за дънжъни и рейдове', 'Основният ти билд на ниво 60.', { ...p, level: false, side: 'none' });
   const seen = new Set(); return out.filter(b => { const k = JSON.stringify(Object.entries(b.ranks).sort()); return !seen.has(k) && seen.add(k); });
 }
+
+export function byTrees(T, builds, p) {
+  const ok = builds.filter(b => E.sum(b.ranks) === 51 && E.legal(T, b.ranks));
+  const pick2 = ti => {
+    const scored = rank(T, ok, { ...p, tree: ti }, 6);
+    const same = ok.filter(b => mainTree(T, b.ranks) === ti).map(b => ({ ...b, kind: kind(b), sites: [b.site], score: (b.dps ? b.dps / 1000 : 0) + (b.pref || 0) }));
+    const pool = [...scored, ...same];
+    const out = [], seen = new Set();
+    for (const b of pool) {
+      const k = JSON.stringify(Object.entries(b.ranks).sort());
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ ...b, title: b.label || `${b.site}`, checks: check(T, b) });
+      if (out.length >= 2) break;
+    }
+    return out;
+  };
+  const groups = [0, 1, 2].map(ti => ({ tree: ti, list: pick2(ti) }));
+  // Pick the #1 overall recommended build across all 3 trees
+  const all = groups.flatMap(g => g.list.map(b => ({ ...b, _tree: g.tree })));
+  const want = p.level ? 'level' : p.use;
+  const best = [...all].sort((a, b) => {
+    const am = (a.kind === want ? 10 : 0) + (a._tree === p.tree ? 3 : 0) + (a.dps ? a.dps / 200 : 0) + (a.score || 0);
+    const bm = (b.kind === want ? 10 : 0) + (b._tree === p.tree ? 3 : 0) + (b.dps ? b.dps / 200 : 0) + (b.score || 0);
+    return bm - am;
+  })[0] || null;
+  return { best, groups };
+}

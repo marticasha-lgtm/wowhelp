@@ -25,6 +25,26 @@ const SPECS = {
       ]
     },
     {
+      label: 'Holy Дънжън & AoE Хийлър (Holy Nova + Prayer)', kind: 'pve',
+      note: 'Вариант за 5-ма дънжъни и групово лекуване с Holy Nova, Blessed Recovery и Prayer of Mending (7-ми ред).',
+      pts: [
+        [0, 'Power in Light', 5], [0, 'Twin Disciplines', 5], [0, 'Silent Resolve', 3], [0, 'Mental Agility', 3], [0, 'Meditation', 3],
+        [1, 'Improved Renew', 3], [1, 'Holy Specialization', 5], [1, 'Divine Fury', 5], [1, 'Holy Nova', 1], [1, 'Blessed Recovery', 3],
+        [1, 'Inspiration', 3], [1, 'Improved Healing', 3], [1, 'Spirit of Redemption', 1], [1, 'Spiritual Guidance', 4],
+        [1, 'Spiritual Healing', 3], [1, 'Prayer of Mending', 1]
+      ]
+    },
+    {
+      label: 'Discipline PvP / Оцеляване (Power Infusion)', kind: 'pvp',
+      note: 'PvP Discipline хийлър с Martyrdom, Improved Inner Fire, Mana Burn, Penance и Power Infusion (7-ми ред).',
+      pts: [
+        [0, 'Power in Light', 5], [0, 'Twin Disciplines', 5], [0, 'Mental Strength', 5], [0, 'Martyrdom', 2],
+        [0, 'Inner Focus', 1], [0, 'Improved Power Word: Shield', 3], [0, 'Meditation', 3], [0, 'Improved Inner Fire', 3],
+        [0, 'Improved Mana Burn', 2], [0, 'Soul Warding', 1], [0, 'Penance', 1], [0, 'Renewed Hope', 5], [0, 'Divine Aegis', 3], [0, 'Power Infusion', 1],
+        [1, 'Improved Renew', 3], [1, 'Holy Specialization', 5], [1, 'Divine Fury', 3]
+      ]
+    },
+    {
       label: 'Shadow Вдигане на нива (Wand + Shadowform)', kind: 'level',
       note: 'Най-бързият билд за вдигане на нива: Wand Specialization + Spirit Tap + Shadowform (7-ми ред). Може да лекува дънжъни до 50+.',
       pts: [
@@ -54,6 +74,16 @@ const SPECS = {
         [0, 'Genesis', 5], [0, 'Moonglow', 3], [0, 'Nature\'s Majesty', 2], [0, 'Nature\'s Splendor', 1],
         [2, 'Nature\'s Focus', 5], [2, 'Heart of the Wild', 5], [2, 'Naturalist', 5], [2, 'Reflection', 3],
         [2, 'Gift of Nature', 5], [2, 'Bloom', 1], [2, 'Tranquil Spirit', 5], [2, 'Improved Rejuvenation', 3],
+        [2, 'Swiftmend', 1], [2, 'Nature\'s Swiftness', 1], [2, 'Living Spirit', 3], [2, 'Improved Regrowth', 2], [2, 'Wild Growth', 1]
+      ]
+    },
+    {
+      label: 'Restoration PvP / Мобилен Хийлър (Wild Growth)', kind: 'pvp',
+      note: 'Мобилен PvP и дънжън хийлър с Feral Charge, Nature\'s Swiftness, Swiftmend и Wild Growth (7-ми ред).',
+      pts: [
+        [1, 'Ferocity', 5], [1, 'Feral Swiftness', 2], [1, 'Brutal Impact', 2], [1, 'Feral Charge', 1], [1, 'Thick Hide', 3],
+        [2, 'Nature\'s Focus', 5], [2, 'Heart of the Wild', 5], [2, 'Naturalist', 5], [2, 'Reflection', 3],
+        [2, 'Gift of Nature', 5], [2, 'Bloom', 1], [2, 'Tranquil Spirit', 3], [2, 'Improved Rejuvenation', 3],
         [2, 'Swiftmend', 1], [2, 'Nature\'s Swiftness', 1], [2, 'Living Spirit', 3], [2, 'Improved Regrowth', 2], [2, 'Wild Growth', 1]
       ]
     },
@@ -88,6 +118,26 @@ const SPECS = {
         [0, 'Divine Favor', 1], [0, 'Illumination', 5], [0, 'Holy Conduit', 2], [0, 'Infusion of Light', 2],
         [0, 'Oath of Light', 1], [0, 'Holy Shock', 1], [0, 'Boundless Light', 2], [0, 'Holy Power', 5], [0, 'Light\'s Vigil', 1],
         [1, 'Divine Intellect', 5], [1, 'Redoubt', 5], [1, 'Guardian\'s Favor', 2], [1, 'Sacred Duty', 2], [1, 'Improved Hammer of Justice', 2]
+      ]
+    },
+    {
+      label: 'Holy PvP / Шокадин (Holy Shock + Light\'s Vigil)', kind: 'pvp',
+      note: 'PvP и дънжън Holy билд с Improved Hammer of Justice, Divine Favor, Holy Shock и Light\'s Vigil (7-ми ред).',
+      pts: [
+        [0, 'Spiritual Focus', 5], [0, 'Divine Strength', 5], [0, 'Healing Light', 3], [0, 'Reverence', 2],
+        [0, 'Purifying Power', 2], [0, 'Divine Favor', 1], [0, 'Illumination', 5], [0, 'Infusion of Light', 2],
+        [0, 'Holy Shock', 1], [0, 'Boundless Light', 2], [0, 'Holy Power', 5], [0, 'Light\'s Vigil', 1],
+        [1, 'Divine Intellect', 5], [1, 'Redoubt', 5], [1, 'Guardian\'s Favor', 2], [1, 'Improved Hammer of Justice', 3], [1, 'Templar\'s Bulwark', 1], [1, 'Sacred Duty', 1]
+      ]
+    },
+    {
+      label: 'Protection AoE / Дънжън Танк (Shieldsworn)', kind: 'pve',
+      note: 'AoE фармене и 5-ма дънжън танк с Reckoning, Holy Shield, Consecrated Ground и Shieldsworn (7-ми ред).',
+      pts: [
+        [0, 'Spiritual Focus', 5], [0, 'Divine Strength', 5], [0, 'Healing Light', 3],
+        [1, 'Divine Intellect', 5], [1, 'Redoubt', 5], [1, 'Precision', 3], [1, 'Sacred Duty', 2],
+        [1, 'Templar\'s Bulwark', 1], [1, 'Shield Specialization', 2], [1, 'Toughness', 5], [1, 'Improved Righteous Fury', 3],
+        [1, 'Anticipation', 3], [1, 'Holy Shield', 1], [1, 'Reckoning', 4], [1, 'Iron Creed', 3], [1, 'Shieldsworn', 1]
       ]
     },
     {
@@ -126,6 +176,16 @@ const SPECS = {
       ]
     },
     {
+      label: 'Restoration PvP / Оцеляване (Riptide + NS)', kind: 'pvp',
+      note: 'PvP Restoration с Elemental Warding, Nature\'s Swiftness, Ancestral Healing и Riptide (7-ми ред).',
+      pts: [
+        [0, 'Convection', 5], [0, 'Concussion', 5], [0, 'Elemental Warding', 3], [0, 'Elemental Focus', 1],
+        [2, 'Improved Healing Wave', 5], [2, 'Tidal Focus', 5], [2, 'Mindfulness', 3], [2, 'Natural Grace', 3],
+        [2, 'Ancestral Healing', 3], [2, 'Healing Focus', 3], [2, 'Water Shield', 1], [2, 'Tidal Mastery', 5],
+        [2, 'Mana Tide Totem', 1], [2, 'Healing Way', 3], [2, 'Nature\'s Swiftness', 1], [2, 'Purification', 3], [2, 'Riptide', 1]
+      ]
+    },
+    {
       label: 'Elemental PvP (Lightning Mastery + Overload)', kind: 'pvp',
       note: 'Мощен PvP бърст с Lightning Overload, Elemental Fury и Lightning Mastery (7-ми ред).',
       pts: [
@@ -137,6 +197,17 @@ const SPECS = {
     }
   ],
   warrior: [
+    {
+      label: 'Protection Дънжън & Контрол Танк (Shield Slam)', kind: 'pve',
+      note: 'Сигурен танк за дънжъни и рейдове с Improved Thunder Clap, Last Stand, Bastion и Shield Slam (7-ми ред).',
+      pts: [
+        [0, 'Deflection', 5], [0, 'Improved Charge', 2], [0, 'Improved Tactical Mastery', 3], [0, 'Anger Management', 1],
+        [1, 'Cruelty', 5],
+        [2, 'Improved Bloodrage', 2], [2, 'Shield Specialization', 5], [2, 'Anticipation', 5], [2, 'Improved Thunder Clap', 3],
+        [2, 'Last Stand', 1], [2, 'Master of Defense', 2], [2, 'Defiance', 3], [2, 'Improved Sunder Armor', 3],
+        [2, 'Vanguard', 1], [2, 'Concussion Blow', 1], [2, 'Focused Rage', 3], [2, 'Bastion', 5], [2, 'Shield Slam', 1]
+      ]
+    },
     {
       label: 'Arms Вдигане на нива / PvP (Mortal Strike)', kind: 'level',
       note: 'Класически Arms билд за куестове и PvP с Sweeping Strikes, Improved Hamstring и Mortal Strike (7-ми ред).',

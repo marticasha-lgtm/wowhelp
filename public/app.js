@@ -56,30 +56,55 @@ async function loadClass() {
   if (!sides.some(s => s[0] === S.side)) S.side = 'none'; opt($('side'), sides, S.side); $('use').value = S.use; $('level').checked = S.level; $('cls').value = want;
   document.documentElement.style.setProperty('--cls', COLOR[want]);
   for (const e of document.querySelectorAll('.rg')) e.hidden = !rogue(); if (!rogue() && tab === 'dmg') tab = 'sim'; const hl = document.querySelector('[data-t=heal]'); hl.hidden = !A.HEAL[want]; if (hl.hidden && tab === 'heal') tab = 'sim';
-  P = []; BL = null; onKey = null; bar(); X.load(); draw(); props();
+  P = []; BL = null; onKey = null; bar(); X.load(); draw(); props(); find();
 }
 async function find() {
   if (!D) return; const id = ++findId, cls = S.cls; $('props').replaceChildren(el('p', 'mut', READING), el('progress'));
   try { const r = await (await fetch('/api/builds/' + cls)).json(); if (id !== findId || cls !== S.cls) return; BL = r; } catch { if (id === findId) $('props').replaceChildren(el('p', '', OFFLINE)); return; }
-  P = A.advise(T, BL.builds, prof()); props(); pane();
+  P = A.byTrees(T, BL.builds, prof()); props(); pane();
 }
 const sameR = r => E.sum(r) === E.sum(R) && Object.keys(r).every(k => r[k] === R[k]);
+const KIND_BG = { pvp: 'PvP', level: 'Вдигане на нива', pve: 'PvE / Рейд', any: 'Универсален' };
 function props() {
-  const list = P.map((b, i) => {
-    const d = el('div', 'prop' + (onKey === b && sameR(b.ranks) ? ' on' : '')); d.append(el('h3', '', b.title), el('div', 'pts', A.split(T, b.ranks).join(' / ')), el('p', '', b.why));
-    const u = el('ul'); for (const [ok, t] of b.checks) u.append(el('li', ok === true ? '' : ok === false ? 'no' : 'info', t)); d.append(u);
-    const row = el('div', 'row'), bt = el('button', i ? '' : 'primary', 'Сложи този билд'); bt.onclick = () => { onKey = b; X.clear(); run({ ...b.ranks }, b.order || []); }; row.append(bt);
-    if (E.sum(R) && !sameR(b.ranks)) { const df = el('button', '', 'Разлики'); df.onclick = () => X.diff(b.title, b.ranks); row.append(df); }
-    row.append(b.url ? link(b.url, b.site) : el('span', 'mut', b.site)); d.append(row); return d;
-  });
+  const list = [];
+  const mkCard = (b, isBest) => {
+    const active = sameR(b.ranks);
+    const d = el('div', 'prop' + (active ? ' on' : '') + (isBest ? ' bestpick' : ''));
+    const top = el('div', 'row');
+    if (isBest) top.append(el('span', 'badge gold', '★ Препоръчан №1'));
+    top.append(el('span', 'badge', KIND_BG[b.kind] || 'PvE'));
+    if (b.dps) top.append(el('span', 'badge dps', `${F(b.dps)} DPS`));
+    d.append(top, el('h3', '', b.title), el('div', 'pts', A.split(T, b.ranks).join(' / ')));
+    if (b.note) d.append(el('p', '', b.note));
+    const row = el('div', 'row'), bt = el('button', isBest ? 'primary' : '', active ? 'Сложен ✓' : 'Сложи');
+    bt.onclick = () => { onKey = b; S.tree = A.mainTree(T, b.ranks); $('tree').value = S.tree; X.clear(); run({ ...b.ranks }, b.order || []); };
+    row.append(bt);
+    if (E.sum(R) && !active) { const df = el('button', '', 'Разлики'); df.onclick = () => X.diff(b.title, b.ranks); row.append(df); }
+    row.append(b.url ? link(b.url, b.site) : el('span', 'mut', b.site));
+    d.append(row);
+    return d;
+  };
+  if (P?.best) {
+    list.push(mkCard(P.best, true));
+  }
+  if (P?.groups?.length && D) {
+    for (const g of P.groups) {
+      if (!g.list.length) continue;
+      const tr = D.talents.trees[g.tree], wrap = el('div', 'tgroup'), hd = el('div', 'tgroup-hd');
+      hd.append(icon(tr), el('h3', '', tr.name), el('small', 'mut', `${g.list.length} варианта`));
+      wrap.append(hd, ...g.list.map(b => mkCard(b, false)));
+      list.push(wrap);
+    }
+  } else if (!BL) {
+    list.push(el('p', 'mut', 'Зареждам препоръчаните билдове…'));
+  }
   if (rogue()) {
     const d = el('div', 'prop'); d.append(el('h3', '', 'Сметнат билд за Rogue'), el('p', '', 'Програмата пробва много билдове и търси най-много демидж за избраната цел.'));
     const s = el('select'); opt(s, Object.entries(E.GOALS).map(([k, g]) => [k, g.name]), S.goal); s.setAttribute('aria-label', 'Цел'); s.onchange = () => { S.goal = s.value; save(); pane(); };
     const cl = el('label', 'ck'), cb = el('input'); cb.type = 'checkbox'; cb.checked = S.cap !== false; cb.onchange = () => { S.cap = cb.checked; save(); }; cl.append(cb, 'С последния талант (7-ми ред)');
     const row = el('div', 'row'), bt = el('button', '', 'Сметни'), pr = el('progress'); bt.id = 'calc'; bt.onclick = () => { onKey = null; run(null); }; pr.id = 'pbar'; pr.hidden = true; row.append(s, bt, pr); d.append(cl, row); list.push(d);
   }
-  if (!P.length) list.unshift(el('p', 'mut', BL ? 'За това дърво няма готов билд, който минава проверките. Сложи точките ръчно.' : 'Напиши какво искаш и натисни „Намери билд“.'));
-  if (LINKS) { const d = el('div', 'prop'), u = el('p'); d.append(el('h3', '', 'Билдове на други сайтове'), el('p', '', 'Отвори сайт и виж неговите билдове за този клас. Имат и за PvP, лекуване и вдигане на нива. Ако сайтът дава код, сложи го с „Сложи код“.')); for (const [n, h] of LINKS(S.cls)) u.append(link(h, n), ' '); d.append(u); list.push(d); }
+  if (LINKS) { const d = el('div', 'prop'), u = el('p'); d.append(el('h3', '', 'Билдове на други сайтове'), el('p', '', 'Ако сайтът дава код, сложи го с „Сложи код“.')); for (const [n, h] of LINKS(S.cls)) u.append(link(h, n), ' '); d.append(u); list.push(d); }
   $('props').replaceChildren(...list);
 }
 function draw() {
@@ -163,7 +188,7 @@ function pane() {
   }
   if (tab === 'src') {
     if (!BL) return p.replaceChildren(el('p', '', 'Натисни „Намери билд“, за да прочета сайтовете.')); const c = {}; for (const b of BL.builds) c[b.site] = (c[b.site] || 0) + 1;
-    const bt = el('button', '', 'Прочети сайтовете пак'); bt.onclick = async () => { bt.disabled = true; bt.textContent = 'Чета…'; const cls = S.cls; try { const r = await (await fetch('/api/builds/' + cls, { method: 'POST', headers: { 'x-planner': '1' } })).json(); if (cls === S.cls) { BL = r; P = A.advise(T, BL.builds, prof()); props(); } } catch {} pane(); };
+    const bt = el('button', '', 'Прочети сайтовете пак'); bt.onclick = async () => { bt.disabled = true; bt.textContent = 'Чета…'; const cls = S.cls; try { const r = await (await fetch('/api/builds/' + cls, { method: 'POST', headers: { 'x-planner': '1' } })).json(); if (cls === S.cls) { BL = r; P = A.byTrees(T, BL.builds, prof()); props(); } } catch {} pane(); };
     return p.replaceChildren(el('p', '', `Прочетени ${BL.pages || 0} страници на ${BL.when ? new Date(BL.when).toLocaleString('bg-BG') : '?'}. ${BL.builds.length} билда минаха, ${BL.rejected || 0} не отговарят на сегашното дърво или не бяха разчетени.`), table(['Сайт', 'Билдове'], Object.entries(c).sort((a, b) => b[1] - a[1]).map(([s, n]) => [link('https://' + s, s), String(n)])), ...(BL.errors || []).map(x => el('p', 'mut', 'Не се отвори: ' + x)), bt);
   }
   if (tab === 'chg') { const m = changes.filter(c => c.cls === S.cls); return p.replaceChildren(...(m.length ? m.flatMap(c => [el('h3', '', new Date(c.when).toLocaleString('bg-BG')), ...c.changes.map(x => el('p', '', x))]) : [el('p', '', 'Още няма засечени промени за този клас. Когато данните се сменят, тук ще видиш какво е било и какво е станало.')])); }
