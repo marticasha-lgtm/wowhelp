@@ -251,7 +251,15 @@ export function setup(ctx) {
     const cls = ctx.S.cls; if (!H.canHeal(cls)) return p.replaceChildren(el('p', '', 'Този клас не лекува.'));
     if (!M.coefs) return p.replaceChildren(M.fail ? retry() : el('p', 'mut', 'Зареждам…'));
     const st = ctx.S.heal, f = el('div', 'fields');
-    for (const [k, n, mx] of [['hp', 'Healing Power', 3000], ['crit', 'Крит % за магии, без таланти', 100]]) { const l = el('label', '', n), i = el('input'); i.type = 'number'; i.min = 0; i.max = mx; i.value = st[k]; i.onchange = () => { const x = Number(i.value); if (i.value === '' || !(x >= 0 && x <= mx)) { i.value = st[k]; return; } st[k] = x; ctx.save(); ctx.pane(); }; l.append(i); f.append(l); }
+    if (st.mana == null) st.mana = 5500; if (st.mp5 == null) st.mp5 = 45;
+    for (const [k, n, mx] of [['hp', 'Healing Power', 3000], ['crit', 'Крит % без таланти', 100], ['mana', 'Мана (общо)', 25000], ['mp5', 'MP5 (реген / 5 сек)', 500]]) { const l = el('label', '', n), i = el('input'); i.type = 'number'; i.min = 0; i.max = mx; i.value = st[k]; i.onchange = () => { const x = Number(i.value); if (i.value === '' || !(x >= 0 && x <= mx)) { i.value = st[k]; return; } st[k] = x; ctx.save(); ctx.pane(); }; l.append(i); f.append(l); }
+    const oomFmt = r => {
+      if (!r.cost) return '∞';
+      const netPerSec = (r.cost / r.cast) - (st.mp5 / 5);
+      if (netPerSec <= 0.1) return '∞';
+      const sec = Math.round(st.mana / netPerSec);
+      return sec >= 60 ? `${Math.floor(sec / 60)}м ${sec % 60}с` : `${sec}с`;
+    };
     const o = H.calc(ctx.D, cls, ctx.T, ctx.R, st, ctx.S.lvl, M.coefs), bh = Math.max(...o.rows.map(r => r.hps)), bm = Math.max(...o.rows.map(r => r.hpm));
     const downWrap = el('div', 'downrank');
     const multi = o.rows.filter(r => H.calcRanks(ctx.D, cls, ctx.T, ctx.R, st, ctx.S.lvl, M.coefs, r.name).length > 1).map(r => r.name);
@@ -267,14 +275,14 @@ export function setup(ctx) {
       downWrap.append(
         el('h3', '', 'Downranking калкулатор (кой ранг пести най-много мана?)'),
         drHead,
-        table(['Ранг', 'Ниво', 'Лекува', 'За секунда (HPS)', 'Мана', 'За 1 мана (HPM)'], ranks.map(r => [
-          (r.rank || 'Rank 1') + (r.reqLvl < 20 ? ' (наказание <20)' : ''), String(r.reqLvl), F(r.total),
-          F(r.hps) + (r.hps === rbh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === rbm ? ' ★' : '')
+        table(['Ранг', 'Ниво', 'Лекува', 'HPS', 'Мана', 'HPM', 'До OOM'], ranks.map(r => [
+          (r.rank || 'Rank 1') + (r.reqLvl < 20 ? ' (<20)' : ''), String(r.reqLvl), F(r.total),
+          F(r.hps) + (r.hps === rbh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === rbm ? ' ★' : ''), oomFmt(r)
         ]), ranks.findIndex(r => r.hpm === rbm))
       );
     }
     p.replaceChildren(f, el('p', '', `За ниво ${ctx.S.lvl}, с талантите, които си сложил горе.`),
-      table(['Умение', 'Лекува общо', 'Най-много цели', 'За секунда каст', 'Мана', 'За 1 мана'], o.rows.map(r => [r.name + (r.rank ? ' ' + r.rank : '') + (r.assumed ? ' *' : ''), F(r.total) + (r.hot && r.direct ? ` (${F(r.direct)} + ${F(r.hot)})` : ''), String(r.targets), F(r.hps) + (r.hps === bh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === bm ? ' ★' : '')])),
+      table(['Умение', 'Лекува общо', 'Цели', 'HPS', 'Мана', 'HPM', 'До OOM'], o.rows.map(r => [r.name + (r.rank ? ' ' + r.rank : '') + (r.assumed ? ' *' : ''), F(r.total) + (r.hot && r.direct ? ` (${F(r.direct)} + ${F(r.hot)})` : ''), String(r.targets), F(r.hps) + (r.hps === bh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === bm ? ' ★' : ''), oomFmt(r)])),
       el('p', 'mut', `★ е най-доброто в колоната. Общото лекуване се дели на времето за каст, дори умението да лекува постепенно. Груповите умения се смятат за пълна група.${o.rows.some(r => r.assumed) ? ' При * помощта от Healing Power е предположение.' : ''}`),
       el('p', 'mut', (o.used.length ? 'Сметнати таланти: ' + o.used.join(', ') + '. ' : 'Няма сметнати таланти. ') + (o.skipped.length ? 'Несметнати: ' + o.skipped.join(', ') + '.' : '')),
       downWrap);

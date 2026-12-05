@@ -5,7 +5,7 @@ import { setup, toCode, fromCode } from './more.js';
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const COLOR = { warrior: '#d8b48c', paladin: '#f48cba', hunter: '#aad372', rogue: '#fff468', priest: '#ffffff', shaman: '#6db5ff', mage: '#3fc7eb', warlock: '#a9a9ff', druid: '#ff9a3d' };
 const BLANK = { name: '', cls: 'rogue', race: 'Undead', lvl: 60, goal: 'burst12', wish: '', tree: 2, use: 'pve', side: 'none', level: false, variant: '', solo: false, secs: 180, cap: true };
-const fresh = (o = {}) => ({ ...BLANK, ...o, st: { ...E.DEF, ...o.st }, ranks: o.ranks || {}, order: o.order || {}, gear: o.gear || {}, names: o.names || {}, heal: { hp: 300, crit: 10, ...o.heal } });
+const fresh = (o = {}) => ({ ...BLANK, ...o, st: { ...E.DEF, ...o.st }, ranks: o.ranks || {}, order: o.order || {}, gear: o.gear || {}, names: o.names || {}, heal: { hp: 300, crit: 10, mana: 5500, mp5: 45, ...o.heal } });
 let saved = {}; try { saved = JSON.parse(localStorage.planner3 || 'null') || { heroes: [{ ...JSON.parse(localStorage.planner2 || '{}'), name: 'Моят герой' }] }; } catch {}
 const heroes = (Array.isArray(saved.heroes) && saved.heroes.length ? saved.heroes : [{ name: 'Моят герой' }]).map(fresh);
 let cur = Math.min(Math.max(0, saved.cur | 0), heroes.length - 1), S = heroes[cur], tab = saved.tab || 'sim';
@@ -14,7 +14,7 @@ const TOUCH = matchMedia('(pointer:coarse)').matches; let minus = false;
 const save = () => { if (D) { S.ranks[S.cls] = R; S.order[S.cls] = O; } try { localStorage.planner3 = JSON.stringify({ heroes, cur, tab }); } catch {} };
 const rogue = () => S.cls === 'rogue', F = n => Math.round(n).toLocaleString('bg-BG'), prof = () => ({ cls: S.cls, tree: S.tree, use: S.use, side: S.side, level: S.level });
 const opt = (s, l, v) => { s.replaceChildren(...l.map(([a, b]) => { const o = el('option', '', b); o.value = a; return o; })); s.value = v; };
-const icon = x => { const im = el('img'); im.alt = ''; im.src = iconSrc(x); im.onerror = () => { const a = iconAlt(x); if (a && im.src !== a) im.src = a; else im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); }; return im; };
+const icon = x => { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = iconSrc(x); im.onerror = () => { const a = iconAlt(x); if (a && im.src !== a) im.src = a; else im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); }; return im; };
 const clsIcon = c => icon({ icon: 'classicon_' + c, name: A.CL[c] });
 const link = (u, t) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
 
@@ -193,6 +193,7 @@ $('race').onchange = e => { S.race = S.st.race = e.target.value; X.clear(); draw
 $('lvl').onchange = e => { S.lvl = Math.max(1, Math.min(60, Math.round(Number(e.target.value)) || 60)); e.target.value = S.lvl; bar(); draw(); };
 const refind = () => { X.clear(); save(); pane(); if (BL) find(); };
 $('tree').onchange = e => { S.tree = +e.target.value; refind(); }; $('use').onchange = e => { S.use = e.target.value; refind(); }; $('side').onchange = e => { S.side = e.target.value; refind(); }; $('level').onchange = e => { S.level = e.target.checked; refind(); };
+$('wish').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('go').click(); } };
 $('go').onclick = async () => {
   S.wish = $('wish').value.trim();
   if (S.wish) { const u = A.understand(S.wish, { cls: S.cls }); save(); S.cls = u.cls; Object.assign(S, { tree: u.tree, use: u.use, side: u.side, level: u.level }); await loadClass(); if (u.impossible) { notice = `${A.CL[u.cls]} не може да ${u.impossible === 'heal' ? 'лекува' : 'танкува'}.`; draw(); } }
