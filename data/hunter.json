@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Hunter. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-11-27",
+ "generated": "2026-12-04",
  "class": "Hunter",
  "talents": {
   "icon": "class_hunter",
@@ -304,14 +304,14 @@
       "passive": false,
       "icon": "ability_hunter_animalhandler",
       "desc": [
-       "Command a hawk to dive-bomb your targeted enemy, dealing 32 plus 5% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot."
+       "Command a hawk to dive-bomb your targeted enemy, dealing 24 plus 4% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-11-10",
+      "hotfix": "2026-12-04",
       "cost": "11% of base mana | 35 yd range | Instant | 6 sec cooldown",
       "classic": {
        "status": "new"
@@ -723,13 +723,14 @@
       "passive": true,
       "icon": "ability_mount_whitedirewolf",
       "desc": [
-       "You deal 20% increased damage with all attacks while you do not have an active pet."
+       "You deal 15% increased damage with all attacks while you do not have an active pet."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
+      "hotfix": "2026-12-04",
       "classic": {
        "status": "new"
       }
@@ -742,14 +743,14 @@
       "passive": false,
       "icon": "ability_trueshot",
       "desc": [
-       "Increases the Ranged Attack Power of party or raid members within 45 yds by 20."
+       "Increases the Ranged Attack Power of party or raid members within 45 yds by 15."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "cost": "180 Mana | Instant",
       "classic": {
        "status": "changed",
@@ -1474,7 +1475,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Hunter numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Hunter trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Hunter trees carry the server's hotfixes of 10 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Hunter numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Hunter trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Hunter trees carry the server's hotfixes of 10 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. Some Hunter numbers follow Blizzard's development notes of 4 Dec 2026, ahead of any game data.",
   "classic_total": 46
  },
  "spellbook": {
@@ -4041,9 +4042,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 32 plus 5% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
+   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 24 plus 4% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 25",
    "id": 1293241,
@@ -4062,9 +4063,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 47 plus 5% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
+   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 35 plus 4% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 36",
    "id": 1293525,
@@ -4082,9 +4083,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 85 plus 5% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
+   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 64 plus 4% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 48",
    "id": 1293526,
@@ -4102,9 +4103,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 108 plus 5% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
+   "d": "Command a hawk to dive-bomb your targeted enemy, dealing 81 plus 4% of your Ranged Attack Power Physical damage and continuing its assault for 18 sec. Only 2 hawks can be active at once. Summon Hawk shares its cooldown with Arcane Shot.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 1293527,
@@ -4354,9 +4355,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 25 Arcane damage.",
+   "d": "An instant shot that causes 18 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 6",
    "id": 3044,
@@ -4387,9 +4388,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 35 Arcane damage.",
+   "d": "An instant shot that causes 25 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 12",
    "id": 14281,
@@ -4420,9 +4421,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 50 Arcane damage.",
+   "d": "An instant shot that causes 35 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 20",
    "id": 14282,
@@ -4453,9 +4454,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 85 Arcane damage.",
+   "d": "An instant shot that causes 60 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 28",
    "id": 14283,
@@ -4486,9 +4487,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 120 Arcane damage.",
+   "d": "An instant shot that causes 84 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 36",
    "id": 14284,
@@ -4519,9 +4520,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 175 Arcane damage.",
+   "d": "An instant shot that causes 122 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 44",
    "id": 14285,
@@ -4552,9 +4553,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 220 Arcane damage.",
+   "d": "An instant shot that causes 154 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 52",
    "id": 14286,
@@ -4585,9 +4586,9 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "An instant shot that causes 280 Arcane damage.",
+   "d": "An instant shot that causes 196 Arcane damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-10",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 14287,
@@ -4799,9 +4800,9 @@
      ""
     ]
    ],
-   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 26. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 15. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 6",
    "id": 1130,
@@ -4821,9 +4822,9 @@
      ""
     ]
    ],
-   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 59. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 35. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 22",
    "id": 14323,
@@ -4843,9 +4844,9 @@
      ""
     ]
    ],
-   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 98. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 60. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 14324,
@@ -4865,9 +4866,9 @@
      ""
     ]
    ],
-   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 143. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
+   "d": "Places the Hunter's Mark on the target, increasing the Ranged Attack Power of all attackers against that target by 90. In addition, the target of this ability can always be seen by the hunter whether it stealths or turns invisible. The target also appears on the mini-map. Lasts for 2 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 58",
    "id": 14325,
@@ -5260,9 +5261,9 @@
      ""
     ]
    ],
-   "d": "Increases the Ranged Attack Power of party or raid members within 45 yds by 20.",
+   "d": "Increases the Ranged Attack Power of party or raid members within 45 yds by 15.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 25",
    "id": 1299346,
@@ -5282,9 +5283,9 @@
      ""
     ]
    ],
-   "d": "Increases the Ranged Attack Power of party or raid members within 45 yds by 35.",
+   "d": "Increases the Ranged Attack Power of party or raid members within 45 yds by 30.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 32",
    "id": 1299348,
@@ -5303,9 +5304,9 @@
      ""
     ]
    ],
-   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 50. Lasts 30 min.",
+   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 45. Lasts 30 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 19506,
@@ -5325,9 +5326,9 @@
      ""
     ]
    ],
-   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 75. Lasts 30 min.",
+   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 65. Lasts 30 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 50",
    "id": 20905,
@@ -5347,9 +5348,9 @@
      ""
     ]
    ],
-   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 100. Lasts 30 min.",
+   "d": "Increases the Ranged Attack Power of party or raid members within 45 yards by 90. Lasts 30 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 20906,
@@ -5459,12 +5460,12 @@
     ],
     [
      "Channeled",
-     ""
+     "30 sec cooldown"
     ]
    ],
    "d": "Continuously fires a volley of ammo at the target area, causing 70 Arcane damage to enemy targets within 8 yards every 1 sec for 6 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 1510,
@@ -5491,12 +5492,12 @@
     ],
     [
      "Channeled",
-     ""
+     "30 sec cooldown"
     ]
    ],
    "d": "Continuously fires a volley of ammo at the target area, causing 91 Arcane damage to enemy targets within 8 yards every 1 sec for 6 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 50",
    "id": 14294,
@@ -5523,12 +5524,12 @@
     ],
     [
      "Channeled",
-     ""
+     "30 sec cooldown"
     ]
    ],
    "d": "Continuously fires a volley of ammo at the target area, causing 112 Arcane damage to enemy targets within 8 yards every 1 sec for 6 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 58",
    "id": 14295,

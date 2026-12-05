@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Rogue. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-11-27",
+ "generated": "2026-12-04",
  "class": "Rogue",
  "talents": {
   "icon": "class_rogue",
@@ -467,14 +467,14 @@
       "passive": false,
       "icon": "ability_rogue_deadlybrew",
       "desc": [
-       "Instantly attacks with both weapons for 90% weapon damage plus an additional 36 with each weapon. Damage increased by 20% against Poisoned targets. Awards 2 Combo Points."
+       "Instantly attacks with both weapons for 100% weapon damage plus an additional 36 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "req": "Venom",
       "cost": "60 Energy | Melee Range | Instant | Requires Daggers",
       "classic": {
@@ -852,9 +852,9 @@
       "passive": true,
       "icon": "ability_racial_avatar",
       "desc": [
-       "Increases the damage of your Sinister Strike and Eviscerate abilities by 5%.",
        "Increases the damage of your Sinister Strike and Eviscerate abilities by 10%.",
-       "Increases the damage of your Sinister Strike and Eviscerate abilities by 15%."
+       "Increases the damage of your Sinister Strike and Eviscerate abilities by 20%.",
+       "Increases the damage of your Sinister Strike and Eviscerate abilities by 30%."
       ],
       "complete": true,
       "confirmed": [
@@ -863,7 +863,7 @@
        3
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "classic": {
        "status": "changed",
        "tree": "Combat",
@@ -1480,14 +1480,14 @@
       "passive": false,
       "icon": "spell_shadow_lifedrain",
       "desc": [
-       "An instant strike that deals 100% weapon damage (145% if a Dagger is equipped) and causes the target to take 15% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
+       "An instant strike that deals 145% weapon damage (210% if a Dagger is equipped) and causes the target to take 40% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "req": "Serrated Blades",
       "cost": "35 Energy | Melee Range | Instant",
       "classic": {
@@ -1508,11 +1508,11 @@
       "passive": true,
       "icon": "inv_sword_32",
       "desc": [
-       "Grants your Shank ability a 20% chance to add 2 Combo Points to the target.",
-       "Grants your Shank ability a 40% chance to add 2 Combo Points to the target.",
-       "Grants your Shank ability a 60% chance to add 2 Combo Points to the target.",
-       "Grants your Shank ability a 80% chance to add 2 Combo Points to the target.",
-       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target."
+       "Grants your Shank ability a 20% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
+       "Grants your Shank ability a 40% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
+       "Grants your Shank ability a 60% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
+       "Grants your Shank ability a 80% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
+       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy."
       ],
       "complete": true,
       "confirmed": [
@@ -1523,7 +1523,7 @@
        5
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "classic": {
        "status": "new"
       }
@@ -1573,7 +1573,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Rogue numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Rogue trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Rogue numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Rogue trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. Some Rogue numbers follow Blizzard's development notes of 4 Dec 2026, ahead of any game data.",
   "classic_total": 51
  },
  "spellbook": {
@@ -3347,9 +3347,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 90% weapon damage plus an additional 36 with each weapon. Damage increased by 20% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 36 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 399956,
@@ -3371,9 +3371,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 90% weapon damage plus an additional 51 with each weapon. Damage increased by 20% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 51 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 50",
    "id": 1241582,
@@ -3395,9 +3395,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 90% weapon damage plus an additional 71 with each weapon. Damage increased by 20% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 71 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 1241584,
@@ -4662,9 +4662,9 @@
      ""
     ]
    ],
-   "d": "An instant strike that deals 100% weapon damage (145% if a Dagger is equipped) and causes the target to take 15% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point.",
+   "d": "An instant strike that deals 145% weapon damage (210% if a Dagger is equipped) and causes the target to take 40% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-11-03",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
    "r": "",
    "lv": "Learned at level 30",
    "id": 16511,
