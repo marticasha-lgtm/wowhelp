@@ -1,13 +1,24 @@
 <!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Forever Planner</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head><body>
 <header><h1>Forever Planner</h1><div id="status" role="status"></div><button id="upd">Обнови данните</button></header>
 <nav id="classes" aria-label="Клас"></nav>
+<nav id="mainnav" class="mainnav" aria-label="Раздели">
+  <button data-v="talents" class="on">Таланти и билдове</button>
+  <button data-v="sim">Симулатор</button>
+  <button data-v="gear">Снаряжение</button>
+  <button data-v="heal" id="nav-heal">Лекуване</button>
+  <button data-v="kit">Умения и макроси</button>
+  <button data-v="info" class="nav-right">Инфо и промени</button>
+</nav>
+<div id="view-talents">
 <nav id="heroes" aria-label="Моите герои"></nav>
 <section id="ask"><div class="askbox"><div class="askrow"><input id="wish" type="text" placeholder="Напиши какво искаш… напр. „прийст на шадоу, докато вдигам нива лекувам в дънжъни“" aria-label="Какво искаш да играеш?"><button id="go" class="primary">Намери билд</button></div>
-<div id="chips" class="chips" aria-label="Бърз избор"></div>
-<div id="got" class="fields"><label hidden>Клас<select id="cls"></select></label><label>Раса<select id="race"></select></label><label>Ниво<input id="lvl" type="number" min="1" max="60"></label><label>Дърво<select id="tree"></select></label><label>За какво<select id="use"><option value="pve">Дънжъни и рейдове</option><option value="pvp">PvP</option></select></label><label>Също така<select id="side"></select></label><label class="ck"><input type="checkbox" id="level">Вдигам нива</label></div></div></section>
+<div class="barline"><div id="chips" class="chips" aria-label="Бърз избор"></div>
+<div class="quickmeta"><label>Раса<select id="race"></select></label><label>Ниво<input id="lvl" type="number" min="1" max="60"></label><button id="moref" type="button" class="ghost">⚙ Още филтри</button></div></div>
+<div id="got" class="fields" hidden><label hidden>Клас<select id="cls"></select></label><label>Дърво<select id="tree"></select></label><label>За какво<select id="use"><option value="pve">Дънжъни и рейдове</option><option value="pvp">PvP</option></select></label><label>Също така<select id="side"></select></label><label class="ck"><input type="checkbox" id="level">Вдигам нива</label></div></div></section>
 <div id="warn" role="alert" hidden></div>
-<div id="work"><section id="left"><h2>Предложения</h2><div id="props"></div></section>
+<div id="work"><section id="left"><h2>Препоръчани билдове</h2><div id="props"></div></section>
 <section id="mid"><div id="banner"></div><div class="treehead"><h2 id="sum"></h2><span><input id="tsearch" type="search" placeholder="Търси талант…" aria-label="Търси талант"><button id="order">Подреди по нива</button><button id="share">Сподели линк</button><button id="copy">Копирай код</button><button id="paste">Сложи код</button><button id="minus" hidden aria-pressed="false">Махай точки</button><button id="reset">Изчисти</button></span></div><div id="trees"></div><div id="road"><h2 id="next"></h2><div id="path" tabindex="0" aria-label="Талантите по нива"></div></div></section></div>
-<section id="more"><div class="tabs"><button data-t="sim">Симулатор</button><button data-t="gear">Снаряжение</button><button data-t="heal">Лекуване</button><button data-t="spells">Умения</button><button data-t="macros">Макроси</button><button data-t="dmg" class="rg">Бърст на Rogue</button><button data-t="race">Раса</button><button data-t="src">Източници</button><button data-t="chg">Промени от Blizzard</button><button data-t="how">Как проверява и смята</button></div><div id="pane"></div></section>
+</div>
+<section id="more" hidden><div id="subtabs" class="subtabs" hidden></div><div id="pane"></div></section>
 <footer>Таланти и умения: <a href="https://talentsforever.com" target="_blank" rel="noopener">talentsforever.com</a> (CC BY 4.0). Симулатор: <a href="https://github.com/wowsims/forever" target="_blank" rel="noopener">WoWSims Forever</a> (MIT). Имената, иконите и текстовете са на Blizzard Entertainment.</footer>
 <div id="tip" hidden></div><script type="module" src="app.js"></script></body></html>

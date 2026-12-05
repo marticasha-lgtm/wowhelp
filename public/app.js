@@ -8,17 +8,17 @@ const BLANK = { name: '', cls: 'rogue', race: 'Undead', lvl: 60, goal: 'burst12'
 const fresh = (o = {}) => ({ ...BLANK, ...o, st: { ...E.DEF, ...o.st }, ranks: o.ranks || {}, order: o.order || {}, gear: o.gear || {}, names: o.names || {}, heal: { hp: 300, crit: 10, mana: 5500, mp5: 45, ...o.heal } });
 let saved = {}; try { saved = JSON.parse(localStorage.planner3 || 'null') || { heroes: [{ ...JSON.parse(localStorage.planner2 || '{}'), name: 'Моят герой' }] }; } catch {}
 const heroes = (Array.isArray(saved.heroes) && saved.heroes.length ? saved.heroes : [{ name: 'Моят герой' }]).map(fresh);
-let cur = Math.min(Math.max(0, saved.cur | 0), heroes.length - 1), S = heroes[cur], tab = saved.tab || 'sim';
+let cur = Math.min(Math.max(0, saved.cur | 0), heroes.length - 1), S = heroes[cur], view = saved.view || 'talents', tab = saved.tab || 'sim';
 let D = null, T = [], R = {}, O = [], P = [], BL = null, gen = null, worker = null, job = 0, findId = 0, changes = [], onKey = null, notice = '', seq = 0;
 const TOUCH = matchMedia('(pointer:coarse)').matches; let minus = false;
-const save = () => { if (D) { S.ranks[S.cls] = R; S.order[S.cls] = O; } try { localStorage.planner3 = JSON.stringify({ heroes, cur, tab }); } catch {} };
+const save = () => { if (D) { S.ranks[S.cls] = R; S.order[S.cls] = O; } try { localStorage.planner3 = JSON.stringify({ heroes, cur, view, tab }); } catch {} };
 const rogue = () => S.cls === 'rogue', F = n => Math.round(n).toLocaleString('bg-BG'), prof = () => ({ cls: S.cls, tree: S.tree, use: S.use, side: S.side, level: S.level });
 const opt = (s, l, v) => { s.replaceChildren(...l.map(([a, b]) => { const o = el('option', '', b); o.value = a; return o; })); s.value = v; };
 const icon = x => { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = iconSrc(x); im.onerror = () => { const a = iconAlt(x); if (a && im.src !== a) im.src = a; else im.replaceWith(x.name.split(' ').map(w => w[0]).join('').slice(0, 3)); }; return im; };
 const clsIcon = c => icon({ icon: 'classicon_' + c, name: A.CL[c] });
 const link = (u, t) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
 
-const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(), toTab: t => { tab = t; pane(); save(); },
+const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(), toTab: t => { setView(t === 'dmg' ? 'sim' : t === 'spells' || t === 'macros' || t === 'race' ? 'kit' : t === 'chg' || t === 'src' || t === 'how' ? 'info' : t, t); },
   apply: r => { onKey = null; notice = ''; X.clear(); R = r; O = []; run({ ...r }); },
   async readBuilds() { const cls = S.cls, r = await (await fetch('/api/builds/' + cls)).json(); if (cls === S.cls) BL = r; } });
 function bar() {
@@ -55,7 +55,9 @@ async function loadClass() {
   const sides = [['none', 'Нищо друго']]; if (A.HEAL[want]) sides.push(['heal', 'Лекувам в дънжъни']); if (A.TANK[want]) sides.push(['tank', 'Танкувам в дънжъни']); sides.push(['dps', 'Правя демидж']);
   if (!sides.some(s => s[0] === S.side)) S.side = 'none'; opt($('side'), sides, S.side); $('use').value = S.use; $('level').checked = S.level; $('cls').value = want;
   document.documentElement.style.setProperty('--cls', COLOR[want]);
-  for (const e of document.querySelectorAll('.rg')) e.hidden = !rogue(); if (!rogue() && tab === 'dmg') tab = 'sim'; const hl = document.querySelector('[data-t=heal]'); hl.hidden = !A.HEAL[want]; if (hl.hidden && tab === 'heal') tab = 'sim';
+  if (!rogue() && tab === 'dmg') tab = 'sim';
+  const hl = $('nav-heal'); if (hl) hl.hidden = !A.HEAL[want];
+  if (!A.HEAL[want] && view === 'heal') { view = 'talents'; tab = 'sim'; }
   P = []; BL = null; onKey = null; bar(); X.load(); draw(); props(); find();
 }
 async function find() {
@@ -174,8 +176,30 @@ function gear() {
   return box;
 }
 const HOW = [['1. Взима истинските таланти', 'При пускане, и на всеки 6 часа докато работи, тегли всичките 9 класа от talentsforever.com. Те четат файловете на играта и добавят поправките на Blizzard. Счупени данни се отказват и остава старото копие.'], ['2. Разбира желанието ти', 'Търси ясни думи: клас, дърво, хил, танк, PvP, вдигане на нива. Това не е изкуствен интелект. Показва какво е разбрала в полетата и можеш да ги смениш.'], ['3. Събира билдове', 'Чете билдове от 7 сайта, най-много веднъж на ден за клас. Чете и кодове, и обикновен текст.'], ['4. Отхвърля невалидните', 'Всеки билд се пробва в сегашното дърво: точки, редове, изисквания. Ако Blizzard е сменила нещо и билдът вече не става, той отпада.'], ['5. Сравнява сайтовете', 'Гледа колко сайта дават почти същия билд (поне 80% еднакви точки). Два сайта може да са взели билда един от друг, така че това е добър знак, но не доказателство.'], ['6. Подрежда по нива', 'Ако сайтът дава ред, ползва него. Иначе слага първо основното дърво. При сметнат билд за Rogue първо идва това, което дава най-много демидж на точка. Всяка стъпка е позволена в играта.'], ['7. Смята демидж за всички класове', 'Ползва WoWSims Forever, безплатен симулатор с отворен код. Той работи на твоя компютър и играе хиляди боеве: умения, крит, пропуски, броня, мана и домашни любимци. Нова версия се търси веднъж на ден. Файлът се сравнява с контролната сума от GitHub и всеки стил се пробва, преди да се ползва. Ако новата версия не мине, остава старата.'], ['8. Пази от грешни таланти', 'Преди всяка сметка сравнява талантите на симулатора с тези в дървото. Ако се различават, спира и ти казва.'], ['9. Намира най-силния билд', 'Пуска всеки събран билд с едно и също снаряжение и ги подрежда. „Подобри билда“ мести точки една по една и пази само разлики, по-големи от случайната грешка.'], ['10. Смята лекуването', 'Взима числата от текста на умението, а помощта от Healing Power от файловете на играта. После добавя крита и талантите, чийто текст разбира. Другите изброява като несметнати. Не играе цял бой.'], ['11. Бърст на Rogue', 'Отделна собствена сметка за кратък бой. Приема, че всичко уцелва и че Eviscerate взима 3% от Attack Power на точка. Това не е потвърдено. За дълъг бой гледай симулатора.'], ['Какво не знае', 'Симулаторът е само за ниво 60 и не смята PvP. Под 60 помагат редът на талантите, уменията и лекуването за твоето ниво. Редът на бутоните и началното снаряжение са избрани от авторите на симулатора. Билд, който иска друг ред на бутоните, може да излезе по-слаб, отколкото е. Програмата не чете героя ти от играта.']];
+function setView(v, sub) {
+  view = v;
+  if (sub) tab = sub;
+  else if (v === 'sim') tab = (rogue() && tab === 'dmg') ? 'dmg' : 'sim';
+  else if (v === 'gear') tab = 'gear';
+  else if (v === 'heal') tab = 'heal';
+  else if (v === 'kit') tab = ['spells', 'macros', 'race'].includes(tab) ? tab : 'spells';
+  else if (v === 'info') tab = ['chg', 'src', 'how'].includes(tab) ? tab : 'chg';
+  pane(); save();
+}
 function pane() {
-  const p = $('pane'); for (const b of document.querySelectorAll('.tabs button')) b.classList.toggle('on', b.dataset.t === tab); if (!D) return;
+  for (const b of document.querySelectorAll('#mainnav button')) b.classList.toggle('on', b.dataset.v === view);
+  $('view-talents').hidden = view !== 'talents';
+  $('more').hidden = view === 'talents';
+  if (view === 'talents' || !D) return;
+  const subs = view === 'sim' && rogue() ? [['sim', 'WoWSims Симулатор'], ['dmg', 'Бърст на Rogue']]
+    : view === 'kit' ? [['spells', 'Умения и треньор'], ['macros', 'Макроси'], ['race', 'Расови умения']]
+    : view === 'info' ? [['chg', 'Промени от Blizzard'], ['src', 'Източници и билдове'], ['how', 'Как смята']] : null;
+  const stEl = $('subtabs');
+  if (subs) {
+    stEl.hidden = false;
+    stEl.replaceChildren(...subs.map(([k, lbl]) => { const b = el('button', tab === k ? 'on' : '', lbl); b.onclick = () => { tab = k; pane(); save(); }; return b; }));
+  } else stEl.hidden = true;
+  const p = $('pane');
   if (X[tab]) return X[tab](p);
   if (tab === 'dmg') {
     const B = E.build(D, T, R, S.st, 60), q = E.simulate(B, E.GOALS[S.goal], 250);
@@ -239,7 +263,8 @@ $('share').onclick = async () => {
 $('copy').onclick = async () => { const c = toCode(D, R); try { await navigator.clipboard.writeText(c); $('copy').textContent = 'Копирано'; setTimeout(() => $('copy').textContent = 'Копирай код', 1500); } catch { prompt('Код на билда:', c); } };
 $('paste').onclick = () => { if (!D) return; const c = prompt('Сложи код на билд за ' + A.CL[S.cls] + ':'); if (c == null) return; const q = fromCode(D, T, c); if (!q) { notice = 'Този код не става за сегашното дърво.'; return draw(); } R = q; notice = ''; touched(); };
 $('upd').onclick = async () => { $('upd').disabled = true; $('status').textContent = 'Проверявам за промени…'; try { await fetch('/api/update', { method: 'POST', headers: { 'x-planner': '1' } }); } catch {} await status(); $('upd').disabled = false; };
-for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { tab = b.dataset.t; pane(); save(); };
+$('moref').onclick = () => { const g = $('got'); g.hidden = !g.hidden; $('moref').classList.toggle('on', !g.hidden); };
+for (const b of document.querySelectorAll('#mainnav button')) b.onclick = () => setView(b.dataset.v);
 async function applyHash() {
   const h = location.hash.slice(1); if (!h) return false;
   const [path, qs = ''] = h.split('?'), [cls, code = ''] = path.split('/');
