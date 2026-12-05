@@ -18,7 +18,7 @@ const icon = x => { const im = el('img'); im.alt = ''; im.src = iconSrc(x); im.o
 const clsIcon = c => icon({ icon: 'classicon_' + c, name: A.CL[c] });
 const link = (u, t) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; };
 
-const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(),
+const X = setup({ get S() { return S; }, get D() { return D; }, get T() { return T; }, get R() { return R; }, get BL() { return BL; }, pane: () => pane(), save: () => save(), toTab: t => { tab = t; pane(); save(); },
   apply: r => { onKey = null; notice = ''; X.clear(); R = r; O = []; run({ ...r }); },
   async readBuilds() { const cls = S.cls, r = await (await fetch('/api/builds/' + cls)).json(); if (cls === S.cls) BL = r; } });
 function bar() {
@@ -68,7 +68,9 @@ function props() {
   const list = P.map((b, i) => {
     const d = el('div', 'prop' + (onKey === b && sameR(b.ranks) ? ' on' : '')); d.append(el('h3', '', b.title), el('div', 'pts', A.split(T, b.ranks).join(' / ')), el('p', '', b.why));
     const u = el('ul'); for (const [ok, t] of b.checks) u.append(el('li', ok === true ? '' : ok === false ? 'no' : 'info', t)); d.append(u);
-    const row = el('div', 'row'), bt = el('button', i ? '' : 'primary', 'Сложи този билд'); bt.onclick = () => { onKey = b; X.clear(); run({ ...b.ranks }, b.order || []); }; row.append(bt, b.url ? link(b.url, b.site) : el('span', 'mut', b.site)); d.append(row); return d;
+    const row = el('div', 'row'), bt = el('button', i ? '' : 'primary', 'Сложи този билд'); bt.onclick = () => { onKey = b; X.clear(); run({ ...b.ranks }, b.order || []); }; row.append(bt);
+    if (E.sum(R) && !sameR(b.ranks)) { const df = el('button', '', 'Разлики'); df.onclick = () => X.diff(b.title, b.ranks); row.append(df); }
+    row.append(b.url ? link(b.url, b.site) : el('span', 'mut', b.site)); d.append(row); return d;
   });
   if (rogue()) {
     const d = el('div', 'prop'); d.append(el('h3', '', 'Сметнат билд за Rogue'), el('p', '', 'Програмата пробва много билдове и търси най-много демидж за избраната цел.'));
@@ -89,6 +91,7 @@ function draw() {
   $('warn').hidden = !w.length; $('warn').textContent = w.join(' ');
   const sp = A.split(T, R); $('sum').textContent = `${sp.join(' / ')}   ${E.sum(R)} от 51 точки`; banner(sp);
   const nx = O.find(o => o.level === S.lvl), NS = 'http://www.w3.org/2000/svg';
+  const chgTxt = changes.filter(c => c.cls === S.cls).flatMap(c => c.changes).join('\n');
   $('trees').replaceChildren(...D.talents.trees.map((t, ti) => {
     const box = el('div', 'tree'), hd = el('div', 'th'), hn = el('div'), bg = icon(t), zero = el('button', 'zero', '↺'); bg.className = 'bg'; const first = [1, 2, 3, 4, 5, 6].find(r => sp[ti] < r * 5);
     zero.title = 'Изчисти ' + t.name; zero.setAttribute('aria-label', zero.title); zero.disabled = !sp[ti]; zero.onclick = () => { for (const x of T) if (x.tree === ti) delete R[x.key]; notice = ''; touched(); };
@@ -101,11 +104,11 @@ function draw() {
         p.setAttribute('points', side ? `${ex},${ey} ${ex - side * 9},${ey - 6} ${ex - side * 9},${ey + 6}` : `${ex},${ey} ${ex - 6},${ey - 9} ${ex + 6},${ey - 9}`); p.setAttribute('fill', on ? 'var(--cls)' : '#8a8f98'); svg.append(p);
         for (const [a, v] of [['fill', 'none'], ['stroke', on ? 'var(--cls)' : '#8a8f98'], ['stroke-width', '3']]) l.setAttribute(a, v); svg.append(l);
       }
-      const n = R[x.key] || 0, b = el('button', 'tal ' + (n === x.max ? 'full' : n ? 'some' : E.canAdd(T, R, x) ? 'can' : 'off') + (nx?.key === x.key ? ' nx' : ''));
+      const n = R[x.key] || 0, isChg = chgTxt && chgTxt.includes(x.name), b = el('button', 'tal ' + (n === x.max ? 'full' : n ? 'some' : E.canAdd(T, R, x) ? 'can' : 'off') + (nx?.key === x.key ? ' nx' : '') + (isChg ? ' chg' : ''));
       b.dataset.k = x.key; b.style.gridRow = x.row; b.style.gridColumn = x.col; b.setAttribute('aria-label', `${x.name} ${n}/${x.max}`); b.append(icon(x), el('b', '', `${n}/${x.max}`));
       const add = () => { if (E.canAdd(T, R, x)) { R[x.key] = n + 1; touched(); } }, rem = () => { if (E.canRemove(T, R, x)) { R[x.key] = n - 1; if (!R[x.key]) delete R[x.key]; touched(); } };
       b.onclick = e => e.shiftKey || minus ? rem() : add(); b.oncontextmenu = e => { e.preventDefault(); rem(); }; b.onkeydown = e => { if (e.key === '-' || e.key === 'Delete') rem(); };
-      b.onmouseenter = b.onfocus = () => tip(b, `${x.name} ${n}/${x.max}\n${n ? x.desc[n - 1] : x.desc[0]}${n && n < x.max ? '\n\nСледващ ранг:\n' + x.desc[n] : ''}${x.req ? '\n\nИска: ' + x.req : ''}\n\n${TOUCH ? 'Докосване вдига. За махане включи „Махай точки“.' : 'Ляв бутон вдига, десен маха.'}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; g.append(b);
+      b.onmouseenter = b.onfocus = () => tip(b, `${x.name} ${n}/${x.max}${isChg ? '  ✦ Променен от Blizzard' : ''}\n${n ? x.desc[n - 1] : x.desc[0]}${n && n < x.max ? '\n\nСледващ ранг:\n' + x.desc[n] : ''}${x.req ? '\n\nИска: ' + x.req : ''}\n\n${TOUCH ? 'Докосване вдига. За махане включи „Махай точки“.' : 'Ляв бутон вдига, десен маха.'}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; g.append(b);
     }
     for (let r = 1; r < 7; r++) { const m = el('span', 'gate g' + r + (sp[ti] >= r * 5 ? ' met' : ''), r === first ? `${sp[ti]}/${r * 5}` : String(r * 5)); m.setAttribute('aria-hidden', 'true'); gw.append(m); }
     gw.append(svg, g); box.append(gw); return box;

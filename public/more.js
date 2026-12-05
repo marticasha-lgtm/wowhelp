@@ -57,6 +57,30 @@ export function setup(ctx) {
   const btn = (t, f, c) => { const b = el('button', c || '', t); b.onclick = f; return b; };
   const err = r => 1.96 * r.sd / Math.sqrt(r.n), tie = (a, b) => Math.abs(a.dps - b.dps) <= Math.hypot(err(a), err(b));
   const pts = r => A.split(ctx.T, r).join(' / '), pct = (a, b) => ((a / b - 1) * 100).toFixed(1) + '%';
+  function diffDialog(title, other) {
+    const d = el('dialog'), add = [], rem = [];
+    for (const x of ctx.T) {
+      const a = ctx.R[x.key] || 0, b = other[x.key] || 0;
+      if (b > a) add.push([x, a, b]); else if (b < a) rem.push([x, a, b]);
+    }
+    d.append(el('h3', '', `Разлики спрямо твоя билд: ${title}`));
+    if (!add.length && !rem.length) {
+      d.append(el('p', 'mut', 'Този билд е напълно еднакъв с твоя текущ билд.'));
+    } else {
+      const cols = el('div', 'diffgrid');
+      const mk = (hd, list, cls) => {
+        const box = el('div'); box.append(el('h3', cls, `${hd} (${list.length})`));
+        const ul = el('ul', 'difflist');
+        for (const [x, a, b] of list) ul.append(el('li', cls, `${x.name} (${ctx.D.talents.trees[x.tree].name}): ${a} → ${b}`));
+        box.append(ul); return box;
+      };
+      cols.append(mk('Добавя (+)', add, 'good'), mk('Маха (−)', rem, 'bad'));
+      d.append(cols);
+    }
+    const foot = el('div', 'row');
+    foot.append(btn('Сложи този билд', () => { d.close(); ctx.apply({ ...other }); }, 'primary'), btn('Затвори', () => d.close()));
+    d.append(foot); d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+  }
 
   const one = () => job('Смятам билда', async ({ v, go }) => {
     const r = await go(ctx.R, { iterations: 5000 }), top = r.actions[0]?.dps || 1, big = el('div', 'big');
@@ -78,7 +102,12 @@ export function setup(ctx) {
     for (const [i, x] of top.entries()) { step(.7 + i / top.length * .3); x.r = await go(x.ranks, { iterations: 5000 }); }
     top.sort((a, b) => b.r.dps - a.r.dps); const ties = top.filter(x => tie(x.r, top[0].r)).length;
     return [el('p', '', `Пробвах ${c.length} различни билда с едно и също снаряжение. ${ties > 1 ? `Първите ${ties} са почти наравно.` : 'Първият прави най-много демидж.'}${v.tank ? ' За танк гледай и колко поема.' : ''}`),
-      table(['Откъде', 'Точки', 'Демидж в секунда', 'Спрямо първия', ...(v.tank ? ['Заплаха', 'Поема'] : []), ''], top.map(x => [x.name, pts(x.ranks), F(x.r.dps), x === top[0] ? '' : pct(x.r.dps, top[0].r.dps), ...(v.tank ? [F(x.r.tps), F(x.r.dtps)] : []), btn('Сложи', () => ctx.apply({ ...x.ranks }))]), 0)];
+      table(['Откъде', 'Точки', 'Демидж в секунда', 'Спрямо първия', ...(v.tank ? ['Заплаха', 'Поема'] : []), ''], top.map(x => {
+        const ac = el('span', 'row');
+        ac.append(btn('Сложи', () => ctx.apply({ ...x.ranks })));
+        if (x.name !== 'Твоят билд сега' && E.sum(ctx.R)) ac.append(btn('Разлики', () => diffDialog(x.name, x.ranks)));
+        return [x.name, pts(x.ranks), F(x.r.dps), x === top[0] ? '' : pct(x.r.dps, top[0].r.dps), ...(v.tank ? [F(x.r.tps), F(x.r.dtps)] : []), ac];
+      }), 0)];
   });
   const improve = () => job('Местя точки и търся повече демидж', async ({ v, go, step }) => {
     if (E.sum(ctx.R) !== 51) return [el('p', '', 'Първо сложи билд с 51 точки.')];
@@ -143,10 +172,65 @@ export function setup(ctx) {
   function gearPane(p) {
     const n = notReady(); if (n) return p.replaceChildren(n);
     const v = variant(), g = gearOf(v), list = el('div', 'gear'), changed = () => { clear(); ctx.save(); ctx.pane(); };
+    const topActs = el('div', 'acts');
+    topActs.append(
+      btn('Импорт от играта (WoWSims)', () => importGear(), 'primary'),
+      btn('Нулирай предметите', () => { for (const k in g) delete g[k]; changed(); })
+    );
+    const upgradeSlot = s => {
+      if (!E.sum(ctx.R)) { alert('Първо сложи билд, за да сметнем ъпгрейдите.'); return; }
+      ctx.toTab('sim');
+      job(`Търся най-добрите предмети за ${SLOTS[s]}`, async ({ v, go, step, alive }) => {
+        const items = await (await fetch(`/api/items/${ctx.S.cls}?slot=${s}&q=`)).json(); alive();
+        const curId = g[s] ?? v.gear[s] ?? 0;
+        const base = await go(ctx.R, { iterations: 2500 });
+        const cand = items.slice(0, 12).filter(x => x.id !== curId);
+        const out = [];
+        for (const [i, it] of cand.entries()) {
+          step((i + 1) / (cand.length + 1));
+          const r = await go(ctx.R, { gear: { ...g, [s]: it.id }, iterations: 1200 });
+          out.push({ it, r, diff: r.dps - base.dps });
+        }
+        out.sort((a, b) => b.diff - a.diff);
+        const curName = curId ? (ctx.S.names[curId] || M.info.names[curId] || 'Предмет ' + curId) : 'Празно';
+        return [
+          el('p', '', `Слот: ${SLOTS[s]}. Текущ предмет: ${curName} (${F(base.dps)} DPS). Пробвани топ ${out.length} предмета:`),
+          table(['Предмет', 'Ниво', 'DPS', 'Разлика', ''], out.map(x => {
+            const nm = el('span', 'q' + x.it.q, x.it.name);
+            const df = el('span', x.diff > 0.5 ? 'good' : x.diff < -0.5 ? 'bad' : 'mut', (x.diff >= 0 ? '+' : '') + x.diff.toFixed(1));
+            return [nm, String(x.it.lvl), F(x.r.dps), df, btn('Сложи', () => { g[s] = x.it.id; ctx.S.names[x.it.id] = x.it.name; changed(); ctx.toTab('gear'); })];
+          }), out[0]?.diff > 0 ? 0 : -1)
+        ];
+      });
+    };
+    function importGear() {
+      const d = el('dialog'), ta = el('textarea'), msg = el('p', 'mut', ''), foot = el('div', 'row');
+      ta.rows = 6; ta.placeholder = 'Постави тук JSON текста от адона WoWSims Exporter…';
+      ta.setAttribute('aria-label', 'WoWSims JSON');
+      const apply = () => {
+        let j; try { j = JSON.parse(ta.value.trim()); } catch { msg.textContent = 'Невалиден JSON текст. Копирай целия текст от WoWSims Exporter.'; msg.className = 'bad'; return; }
+        const items = j?.gear?.items || j?.player?.equipment?.items;
+        if (!Array.isArray(items) || !items.length) { msg.textContent = 'Не намирам предмети (gear.items) в този текст.'; msg.className = 'bad'; return; }
+        let count = 0;
+        items.forEach((it, idx) => {
+          if (idx < SLOTS.length && it && it.id) { g[idx] = it.id; if (it.name) ctx.S.names[it.id] = it.name; count++; }
+        });
+        const tCode = typeof j.talents === 'string' ? j.talents : j?.player?.talentsString;
+        let tApplied = false;
+        if (tCode) { const q = fromCode(ctx.D, ctx.T, tCode); if (q) { ctx.apply(q); tApplied = true; } }
+        d.close(); changed();
+        alert(`Импортирани ${count} предмета${tApplied ? ' и талантите' : ''}!`);
+      };
+      foot.append(btn('Импортирай', apply, 'primary'), btn('Затвори', () => d.close()));
+      d.append(el('h3', '', 'Импорт от WoWSims Exporter'), el('p', 'mut', 'В играта напиши /wse, копирай текста и го постави тук. Зарежда предметите (и талантите, ако са валидни за този клас).'), ta, msg, foot);
+      d.onclose = () => d.remove(); document.body.append(d); d.showModal();
+    }
     SLOTS.forEach((sn, s) => {
       const id = g[s] ?? v.gear[s], row = el('div', 'gi' + (g[s] != null ? ' own' : ''));
-      row.append(el('span', 'mut', sn), btn(id ? ctx.S.names[id] || M.info.names[id] || 'Предмет ' + id : 'Празно', () => pick(s)));
-      if (g[s] != null) row.append(btn('Върни', () => { delete g[s]; changed(); }));
+      const act = el('span', 'row');
+      act.append(btn('Ъпгрейди', () => upgradeSlot(s)));
+      if (g[s] != null) act.append(btn('Върни', () => { delete g[s]; changed(); }));
+      row.append(el('span', 'mut', sn), btn(id ? ctx.S.names[id] || M.info.names[id] || 'Предмет ' + id : 'Празно', () => pick(s)), act);
       list.append(row);
     });
     function pick(s) {
@@ -161,7 +245,7 @@ export function setup(ctx) {
       foot.append(btn('Остави празно', () => { g[s] = 0; d.close(); changed(); }), btn('Затвори', () => d.close()));
       d.append(el('h3', '', SLOTS[s]), q, res, foot); d.onclose = () => d.remove(); document.body.append(d); d.showModal(); find();
     }
-    p.replaceChildren(head(v), el('p', 'mut', 'Започваш с добро снаряжение от преди рейд. Натисни предмет, за да сложиш твоя. Омагьосванията остават същите. Предмети със случайни статове („of the Bear“) не се предлагат.'), list);
+    p.replaceChildren(head(v), topActs, el('p', 'mut', 'Започваш с добро снаряжение от преди рейд. Натисни предмет, за да сложиш твоя, или „Ъпгрейди“, за да провери симулаторът кои предмети дават най-много DPS.'), list);
   }
   function healPane(p) {
     const cls = ctx.S.cls; if (!H.canHeal(cls)) return p.replaceChildren(el('p', '', 'Този клас не лекува.'));
@@ -169,22 +253,128 @@ export function setup(ctx) {
     const st = ctx.S.heal, f = el('div', 'fields');
     for (const [k, n, mx] of [['hp', 'Healing Power', 3000], ['crit', 'Крит % за магии, без таланти', 100]]) { const l = el('label', '', n), i = el('input'); i.type = 'number'; i.min = 0; i.max = mx; i.value = st[k]; i.onchange = () => { const x = Number(i.value); if (i.value === '' || !(x >= 0 && x <= mx)) { i.value = st[k]; return; } st[k] = x; ctx.save(); ctx.pane(); }; l.append(i); f.append(l); }
     const o = H.calc(ctx.D, cls, ctx.T, ctx.R, st, ctx.S.lvl, M.coefs), bh = Math.max(...o.rows.map(r => r.hps)), bm = Math.max(...o.rows.map(r => r.hpm));
+    const downWrap = el('div', 'downrank');
+    const multi = o.rows.filter(r => H.calcRanks(ctx.D, cls, ctx.T, ctx.R, st, ctx.S.lvl, M.coefs, r.name).length > 1).map(r => r.name);
+    if (multi.length) {
+      if (!multi.includes(st.drSpell)) st.drSpell = multi[0];
+      const drHead = el('div', 'fields'), drL = el('label', '', 'Downranking — сравни всички рангове на:'), drS = el('select');
+      for (const n of multi) { const op = el('option', '', n); op.value = n; drS.append(op); }
+      drS.value = st.drSpell;
+      drS.onchange = () => { st.drSpell = drS.value; ctx.save(); ctx.pane(); };
+      drL.append(drS); drHead.append(drL);
+      const ranks = H.calcRanks(ctx.D, cls, ctx.T, ctx.R, st, ctx.S.lvl, M.coefs, st.drSpell);
+      const rbh = Math.max(...ranks.map(r => r.hps)), rbm = Math.max(...ranks.map(r => r.hpm));
+      downWrap.append(
+        el('h3', '', 'Downranking калкулатор (кой ранг пести най-много мана?)'),
+        drHead,
+        table(['Ранг', 'Ниво', 'Лекува', 'За секунда (HPS)', 'Мана', 'За 1 мана (HPM)'], ranks.map(r => [
+          (r.rank || 'Rank 1') + (r.reqLvl < 20 ? ' (наказание <20)' : ''), String(r.reqLvl), F(r.total),
+          F(r.hps) + (r.hps === rbh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === rbm ? ' ★' : '')
+        ]), ranks.findIndex(r => r.hpm === rbm))
+      );
+    }
     p.replaceChildren(f, el('p', '', `За ниво ${ctx.S.lvl}, с талантите, които си сложил горе.`),
       table(['Умение', 'Лекува общо', 'Най-много цели', 'За секунда каст', 'Мана', 'За 1 мана'], o.rows.map(r => [r.name + (r.rank ? ' ' + r.rank : '') + (r.assumed ? ' *' : ''), F(r.total) + (r.hot && r.direct ? ` (${F(r.direct)} + ${F(r.hot)})` : ''), String(r.targets), F(r.hps) + (r.hps === bh ? ' ★' : ''), F(r.cost), r.hpm.toFixed(2) + (r.hpm === bm ? ' ★' : '')])),
       el('p', 'mut', `★ е най-доброто в колоната. Общото лекуване се дели на времето за каст, дори умението да лекува постепенно. Груповите умения се смятат за пълна група.${o.rows.some(r => r.assumed) ? ' При * помощта от Healing Power е предположение.' : ''}`),
-      el('p', 'mut', (o.used.length ? 'Сметнати таланти: ' + o.used.join(', ') + '. ' : 'Няма сметнати таланти. ') + (o.skipped.length ? 'Несметнати: ' + o.skipped.join(', ') + '.' : '')));
+      el('p', 'mut', (o.used.length ? 'Сметнати таланти: ' + o.used.join(', ') + '. ' : 'Няма сметнати таланти. ') + (o.skipped.length ? 'Несметнати: ' + o.skipped.join(', ') + '.' : '')),
+      downWrap);
   }
   function spellPane(p) {
-    const seen = new Set(), rows = [];
+    const seen = new Set(), rows = [], atNow = [], nextLvls = [];
     for (const k in ctx.D.spell_desc) {
-      const n = k.split('|')[1]; if (seen.has(n)) continue; seen.add(n);
-      const s = E.spellAt(ctx.D, n, ctx.S.lvl); if (!s?.d || /Passive/.test((s.l || []).flat().join())) continue;
-      const t = ctx.T.find(x => x.name === n); if (t && !ctx.R[t.key]) continue; rows.push([n, s]);
+      const parts = k.split('|'), n = parts[1], rk = parts[2] || '';
+      const s = ctx.D.spell_desc[k], reqLvl = Number((s.lv || '').match(/level (\d+)/)?.[1] ?? 0);
+      if (reqLvl && !/Passive/.test((s.l || []).flat().join())) {
+        if (reqLvl === ctx.S.lvl) atNow.push(n + (rk ? ' (' + rk + ')' : ''));
+        else if (reqLvl > ctx.S.lvl) nextLvls.push([reqLvl, n + (rk ? ' (' + rk + ')' : '')]);
+      }
+      if (seen.has(n)) continue; seen.add(n);
+      const best = E.spellAt(ctx.D, n, ctx.S.lvl); if (!best?.d || /Passive/.test((best.l || []).flat().join())) continue;
+      const t = ctx.T.find(x => x.name === n); if (t && !ctx.R[t.key]) continue; rows.push([n, best]);
     }
     rows.sort((a, b) => a[0].localeCompare(b[0]));
+    const trainer = el('div', 'trainer');
+    if (atNow.length) {
+      trainer.append(el('h3', '', `При треньора на ниво ${ctx.S.lvl} (${atNow.length} нови)`));
+      const ul = el('ul'); for (const x of [...new Set(atNow)].sort()) ul.append(el('li', '', x)); trainer.append(ul);
+    } else if (nextLvls.length) {
+      const minL = Math.min(...nextLvls.map(x => x[0]));
+      const upcoming = [...new Set(nextLvls.filter(x => x[0] === minL).map(x => x[1]))].sort();
+      trainer.append(el('h3', '', `Няма нови умения на ниво ${ctx.S.lvl}`), el('p', 'mut', `Следващи при треньора на ниво ${minL}: ${upcoming.join(', ')}.`));
+    } else {
+      trainer.append(el('h3', '', `Ниво ${ctx.S.lvl}: всички умения от треньора са отключени`));
+    }
     const q = el('input'), box = el('div', 'spells'); q.placeholder = 'Търси умение'; q.setAttribute('aria-label', 'Търси умение');
     const show = () => box.replaceChildren(...rows.filter(([n, s]) => (n + s.d).toLowerCase().includes(q.value.toLowerCase())).map(([n, s]) => { const d = el('div', 'spell'); d.append(el('h3', '', n + (s.r ? ' ' + s.r : '')), el('p', 'mut', (s.l || []).flat().filter(Boolean).join(', ')), el('p', '', s.d)); return d; }));
-    q.oninput = show; show(); p.replaceChildren(el('p', '', `Най-високият ранг на всяко умение за ниво ${ctx.S.lvl}, без бонуси от таланти и снаряжение.`), q, box);
+    q.oninput = show; show(); p.replaceChildren(trainer, el('p', '', `Най-високият ранг на всяко умение за ниво ${ctx.S.lvl}, без бонуси от таланти и снаряжение.`), q, box);
   }
-  return { load, clear, state: M, sim: simPane, gear: gearPane, heal: healPane, spells: spellPane };
+  const MACROS = {
+    warrior: [
+      ['Startattack + Mortal Strike / Bloodthirst', 'Започва авто-атака веднага дори да нямаш Rage.', '#showtooltip\n/startattack\n/cast Mortal Strike'],
+      ['Charge / Intercept в 1 бутон', 'Извън бой пуска Charge (Battle Stance), в бой — Intercept (Berserker Stance).', '#showtooltip\n/cast [nocombat] Battle Stance; Berserker Stance\n/cast [nocombat] Charge; Intercept'],
+      ['Бърз Pummel (прекъсване)', 'Спира каст и влиза в Berserker Stance за Pummel.', '#showtooltip Pummel\n/cast [nostance:3] Berserker Stance\n/cast Pummel'],
+      ['Mouseover Taunt', 'Таунтва целта под курсора без да сменяш таргета.', '#showtooltip Taunt\n/cast [nostance:2] Defensive Stance\n/cast [@mouseover,harm,nodead][] Taunt']
+    ],
+    paladin: [
+      ['Mouseover Flash of Light', 'Лекува играча под курсора; ако няма, лекува текущата цел или теб.', '#showtooltip Flash of Light\n/cast [@mouseover,help,nodead][help,nodead][@player] Flash of Light'],
+      ['Mouseover Cleanse', 'Чисти дебъф с 1 клик върху рейд фрейма.', '#showtooltip Cleanse\n/cast [@mouseover,help,nodead][help,nodead][@player] Cleanse'],
+      ['Startattack + Judgement', 'Винаги започва авто-атака преди Judgement.', '#showtooltip Judgement\n/startattack\n/cast Judgement'],
+      ['Divine Shield + Cancel (паник бутон)', 'Първо натискане пуска балона, второ го маха.', '#showtooltip Divine Shield\n/cancelaura Divine Shield\n/cast Divine Shield']
+    ],
+    hunter: [
+      ['Hunter\'s Mark + Pet Attack', 'Слага марка и праща пета веднага.', '#showtooltip Hunter\'s Mark\n/cast Hunter\'s Mark\n/petattack'],
+      ['Auto Shot без да спира', 'Пуска Auto Shot без да го изключва при двойно кликане.', '#showtooltip Auto Shot\n/cast !Auto Shot'],
+      ['Feign Death + Freeze Trap', 'Вика пета (Passive), пада в Feign Death и слага капан.', '#showtooltip Freezing Trap\n/petpassive\n/cast Feign Death\n/cast Freezing Trap'],
+      ['Привикване / Атака на пета', 'Атакува целта ти; с Shift го връща при теб.', '/petfollow [mod:shift]\n/petattack [nomod]']
+    ],
+    rogue: [
+      ['Startattack + Sinister Strike / Backstab', 'Започва авто-атака веднага, дори без достатъчно Energy.', '#showtooltip Sinister Strike\n/startattack\n/cast Sinister Strike'],
+      ['Спам-безопасен Stealth', 'Не изключва Stealth, ако натиснеш бутона два пъти.', '#showtooltip Stealth\n/cast !Stealth'],
+      ['Pick Pocket + Cheap Shot / Ambush', 'Първо обира джобовете, после отваря с удар.', '#showtooltip Cheap Shot\n/cast Pick Pocket\n/cast Cheap Shot'],
+      ['Stopattack + Blind / Gouge', 'Спира авто-атаката, за да не счупиш контрола.', '#showtooltip Blind\n/stopattack\n/cast [@mouseover,harm,nodead][] Blind']
+    ],
+    priest: [
+      ['Mouseover Flash Heal / Greater Heal', 'Лекува директно върху рейд фрейма без смяна на целта.', '#showtooltip Flash Heal\n/cast [@mouseover,help,nodead][help,nodead][@player] Flash Heal'],
+      ['Mouseover Power Word: Shield', 'Слага щит моментално на човека под курсора.', '#showtooltip Power Word: Shield\n/cast [@mouseover,help,nodead][help,nodead][@player] Power Word: Shield'],
+      ['Спам-безопасен Wand Shoot', 'Стреля с пръчка без да спира при повторно натискане.', '#showtooltip Shoot\n/cast !Shoot'],
+      ['Mouseover Dispel Magic', 'Чисти дебъф от съюзник или бъф от враг под курсора.', '#showtooltip Dispel Magic\n/cast [@mouseover,exists,nodead][] Dispel Magic']
+    ],
+    shaman: [
+      ['Stopcasting + Earth Shock (Rank 1)', 'Спира текущия каст и прекъсва вражеска магия за минимална мана.', '#showtooltip Earth Shock(Rank 1)\n/stopcasting\n/cast Earth Shock(Rank 1)'],
+      ['Mouseover Chain Heal / Healing Wave', 'Лекува играча под курсора без да губиш таргета.', '#showtooltip Chain Heal\n/cast [@mouseover,help,nodead][help,nodead][@player] Chain Heal'],
+      ['Nature\'s Swiftness + Healing Wave', 'Мигновен голям хийл в критичен момент.', '#showtooltip Nature\'s Swiftness\n/cast Nature\'s Swiftness\n/cast [@mouseover,help,nodead][help,nodead][@player] Healing Wave'],
+      ['Startattack + Stormstrike', 'Започва авто-атака веднага при Enhancement.', '#showtooltip Stormstrike\n/startattack\n/cast Stormstrike']
+    ],
+    mage: [
+      ['Stopcasting + Counterspell', 'Прекъсва текущия ти каст и веднага хвърля Counterspell.', '#showtooltip Counterspell\n/stopcasting\n/cast [@mouseover,harm,nodead][] Counterspell'],
+      ['Ice Block + Cancel', 'Първо натискане влиза в леда, второ те изкарва.', '#showtooltip Ice Block\n/stopcasting\n/cancelaura Ice Block\n/cast Ice Block'],
+      ['Mouseover Polymorph', 'Превръща целта под курсора в овца.', '#showtooltip Polymorph\n/cast [@mouseover,harm,nodead][] Polymorph'],
+      ['Frostbolt (Rank 1) за бавене', 'Бързо забавяне в PvP / китване.', '#showtooltip Frostbolt(Rank 1)\n/cast Frostbolt(Rank 1)']
+    ],
+    warlock: [
+      ['Pet Attack + Corruption', 'Праща пета и слага Corruption с 1 бутон.', '#showtooltip Corruption\n/petattack\n/cast Corruption'],
+      ['Mouseover Fear', 'Хвърля Fear на втора цел под курсора без да сменяш таргета.', '#showtooltip Fear\n/cast [@mouseover,harm,nodead][] Fear'],
+      ['Drain Soul + почистване на Soul Shard', 'Смуче душа и не спира, ако го натиснеш повторно.', '#showtooltip Drain Soul(Rank 1)\n/cast [nochanneling:Drain Soul] Drain Soul(Rank 1)'],
+      ['Mouseover Banish', 'Банира демон/елементал под курсора.', '#showtooltip Banish\n/cast [@mouseover,harm,nodead][] Banish']
+    ],
+    druid: [
+      ['Powershift (Cat Form за Energy)', 'Излиза и влиза моментално в Cat Form за Furor Energy.', '#showtooltip Cat Form\n/cancelform\n/cast Cat Form'],
+      ['Mouseover Rejuvenation / Healing Touch', 'Лекува директно върху рейд фрейма.', '#showtooltip Rejuvenation\n/cast [@mouseover,help,nodead][help,nodead][@player] Rejuvenation'],
+      ['Nature\'s Swiftness + Healing Touch', 'Мигновен голям хийл с 1 бутон.', '#showtooltip Nature\'s Swiftness\n/cast Nature\'s Swiftness\n/cast [@mouseover,help,nodead][help,nodead][@player] Healing Touch'],
+      ['Feral Charge (Bear)', 'Превключва в мечка и скача към целта.', '#showtooltip Feral Charge\n/cast [noform:1] Dire Bear Form\n/cast Feral Charge']
+    ]
+  };
+  function macroPane(p) {
+    const list = MACROS[ctx.S.cls] || [], grid = el('div', 'macros');
+    for (const [title, desc, code] of list) {
+      const card = el('div', 'macro'), pre = el('pre', '', code);
+      const cp = btn('Копирай макрос', async () => {
+        try { await navigator.clipboard.writeText(code); cp.textContent = 'Копирано!'; setTimeout(() => cp.textContent = 'Копирай макрос', 1500); } catch { prompt('Макрос:', code); }
+      });
+      card.append(el('h3', '', title), el('p', 'mut', desc), pre, cp);
+      grid.append(card);
+    }
+    p.replaceChildren(el('p', '', `Най-полезните макроси за ${A.CL[ctx.S.cls]}. В играта напиши /m, направи нов макрос и постави текста.`), grid);
+  }
+  return { load, clear, diff: diffDialog, state: M, sim: simPane, gear: gearPane, heal: healPane, spells: spellPane, macros: macroPane };
 }
