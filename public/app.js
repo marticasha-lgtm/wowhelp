@@ -4,7 +4,7 @@ import * as A from './advise.js';
 import { setup, toCode, fromCode } from './more.js';
 const $ = i => document.getElementById(i), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const COLOR = { warrior: '#d8b48c', paladin: '#f48cba', hunter: '#aad372', rogue: '#fff468', priest: '#ffffff', shaman: '#6db5ff', mage: '#3fc7eb', warlock: '#a9a9ff', druid: '#ff9a3d' };
-const BLANK = { name: '', cls: 'rogue', race: 'Undead', lvl: 60, goal: 'burst12', wish: '', tree: 2, use: 'pve', side: 'none', level: false, variant: '', solo: false, secs: 180 };
+const BLANK = { name: '', cls: 'rogue', race: 'Undead', lvl: 60, goal: 'burst12', wish: '', tree: 2, use: 'pve', side: 'none', level: false, variant: '', solo: false, secs: 180, cap: true };
 const fresh = (o = {}) => ({ ...BLANK, ...o, st: { ...E.DEF, ...o.st }, ranks: o.ranks || {}, order: o.order || {}, gear: o.gear || {}, names: o.names || {}, heal: { hp: 300, crit: 10, ...o.heal } });
 let saved = {}; try { saved = JSON.parse(localStorage.planner3 || 'null') || { heroes: [{ ...JSON.parse(localStorage.planner2 || '{}'), name: 'Моят герой' }] }; } catch {}
 const heroes = (Array.isArray(saved.heroes) && saved.heroes.length ? saved.heroes : [{ name: 'Моят герой' }]).map(fresh);
@@ -28,6 +28,18 @@ function bar() {
   const del = el('button', '', 'Изтрий героя'); del.disabled = heroes.length < 2; del.onclick = () => { if (!confirm(`Да изтрия ли „${S.name}“ и билдовете му? Не може да се върне.`)) return; heroes.splice(cur, 1); D = null; go(Math.max(0, cur - 1)); };
   ed.append(nm, del); $('heroes').replaceChildren(...b, add, ed);
   $('classes').replaceChildren(...Object.entries(A.CL).map(([c, n]) => { const e = el('button', c === S.cls ? 'on' : ''); e.style.setProperty('--h', COLOR[c]); e.append(clsIcon(c), el('span', '', n)); e.setAttribute('aria-pressed', c === S.cls); e.onclick = () => { if (c !== S.cls) { $('cls').value = c; $('cls').onchange({ target: $('cls') }); } }; return e; }));
+  const chips = [
+    ['Вдигам нива', () => ({ level: true, use: 'pve', side: 'none', tree: A.DMG[S.cls] }), S.level && S.use === 'pve'],
+    ['Рейд DPS', () => ({ level: false, use: 'pve', side: 'none', tree: A.DMG[S.cls] }), !S.level && S.use === 'pve' && !A.HEAL[S.cls]?.includes(S.tree) && !(A.TANK[S.cls]?.includes(S.tree) && S.side === 'tank')],
+    ...(A.HEAL[S.cls] ? [['Хийлър', () => ({ level: false, use: 'pve', side: 'none', tree: A.HEAL[S.cls][0] }), !S.level && S.use === 'pve' && A.HEAL[S.cls].includes(S.tree)]] : []),
+    ...(A.TANK[S.cls] ? [['Танк', () => ({ level: false, use: 'pve', side: 'tank', tree: A.TANK[S.cls][0] }), !S.level && S.use === 'pve' && (S.side === 'tank' || A.TANK[S.cls].includes(S.tree))]] : []),
+    ['PvP', () => ({ level: false, use: 'pvp', side: 'none' }), S.use === 'pvp']
+  ];
+  $('chips').replaceChildren(...chips.map(([t, fn, on]) => {
+    const e = el('button', on ? 'on' : '', t);
+    e.onclick = () => { Object.assign(S, fn()); $('tree').value = S.tree; $('use').value = S.use; $('side').value = S.side; $('level').checked = S.level; bar(); refind(); find(); };
+    return e;
+  }));
 }
 async function go(i) { save(); cur = i; S = heroes[i]; $('lvl').value = S.lvl; $('wish').value = S.wish; await loadClass(); }
 async function loadClass() {
@@ -61,7 +73,8 @@ function props() {
   if (rogue()) {
     const d = el('div', 'prop'); d.append(el('h3', '', 'Сметнат билд за Rogue'), el('p', '', 'Програмата пробва много билдове и търси най-много демидж за избраната цел.'));
     const s = el('select'); opt(s, Object.entries(E.GOALS).map(([k, g]) => [k, g.name]), S.goal); s.setAttribute('aria-label', 'Цел'); s.onchange = () => { S.goal = s.value; save(); pane(); };
-    const row = el('div', 'row'), bt = el('button', '', 'Сметни'), pr = el('progress'); bt.id = 'calc'; bt.onclick = () => { onKey = null; run(null); }; pr.id = 'pbar'; pr.hidden = true; row.append(s, bt, pr); d.append(row); list.push(d);
+    const cl = el('label', 'ck'), cb = el('input'); cb.type = 'checkbox'; cb.checked = S.cap !== false; cb.onchange = () => { S.cap = cb.checked; save(); }; cl.append(cb, 'С последния талант (7-ми ред)');
+    const row = el('div', 'row'), bt = el('button', '', 'Сметни'), pr = el('progress'); bt.id = 'calc'; bt.onclick = () => { onKey = null; run(null); }; pr.id = 'pbar'; pr.hidden = true; row.append(s, bt, pr); d.append(cl, row); list.push(d);
   }
   if (!P.length) list.unshift(el('p', 'mut', BL ? 'За това дърво няма готов билд, който минава проверките. Сложи точките ръчно.' : 'Напиши какво искаш и натисни „Намери билд“.'));
   if (LINKS) { const d = el('div', 'prop'), u = el('p'); d.append(el('h3', '', 'Билдове на други сайтове'), el('p', '', 'Отвори сайт и виж неговите билдове за този клас. Имат и за PvP, лекуване и вдигане на нива. Ако сайтът дава код, сложи го с „Сложи код“.')); for (const [n, h] of LINKS(S.cls)) u.append(link(h, n), ' '); d.append(u); list.push(d); }
@@ -103,7 +116,16 @@ function draw() {
     b.onclick = () => { S.lvl = o.level; $('lvl').value = S.lvl; draw(); }; b.onmouseenter = b.onfocus = () => tip(b, `Ниво ${o.level}: ${o.name} ${o.rank}/${o.max}\n${x.desc[o.rank - 1]}`); b.onmouseleave = b.onblur = () => $('tip').hidden = true; return b;
   }) : [el('p', 'mut', 'Избери билд или сложи точки и натисни „Подреди по нива“.')]));
   const now = $('path').querySelector('.now'); if (now) $('path').scrollLeft = now.offsetLeft - $('path').offsetLeft - $('path').clientWidth / 2;
-  $('order').disabled = $('copy').disabled = !E.sum(R); pane(); save(); if (f) document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus();
+  $('order').disabled = $('copy').disabled = !E.sum(R); $('share').disabled = !D; filterTalents(); pane(); save(); if (f) document.querySelector(`[data-k="${CSS.escape(f)}"]`)?.focus();
+}
+function filterTalents() {
+  const q = ($('tsearch')?.value || '').trim().toLowerCase();
+  for (const b of document.querySelectorAll('#trees .tal')) {
+    if (!q) { b.classList.remove('hit', 'dim'); continue; }
+    const x = T.find(y => y.key === b.dataset.k);
+    const ok = x && (x.name.toLowerCase().includes(q) || x.desc.some(d => d.toLowerCase().includes(q)));
+    b.classList.toggle('hit', !!ok); b.classList.toggle('dim', !ok);
+  }
 }
 function banner(sp) {
   const b = $('banner'), n = E.sum(R), left = 51 - n, txt = el('div', 'bt'), bars = el('div', 'bb'), bg = clsIcon(S.cls); bg.className = 'bg'; b.dataset.c = S.cls;
@@ -149,7 +171,7 @@ function run(target, prio = []) {
   if (!D) return; stop(); const id = ++job; worker = new Worker('worker.js', { type: 'module' }); if (!target && $('pbar')) { $('pbar').hidden = false; $('pbar').removeAttribute('value'); $('calc').disabled = true; }
   worker.onmessage = ({ data: m }) => { if (m.id !== id) return; if (m.p) { if ($('pbar')) $('pbar').value = m.p; return; } stop(); if (m.error) notice = 'Грешка в сметката: ' + m.error; else { notice = ''; R = m.target; O = m.order; if (!target) tab = 'dmg'; } draw(); props(); };
   worker.onerror = () => { stop(); notice = 'Сметката не можа да тръгне.'; draw(); };
-  worker.postMessage({ id, d: { talents: D.talents, spell_desc: D.spell_desc }, st: { ...S.st }, goal: S.goal, rogue: rogue(), published: !!onKey, target, prio });
+  worker.postMessage({ id, d: { talents: D.talents, spell_desc: D.spell_desc }, st: { ...S.st }, goal: S.goal, rogue: rogue(), published: !!onKey, capstone: S.cap !== false ? S.tree : null, target, prio });
 }
 async function status(first) {
   try {
@@ -175,8 +197,34 @@ $('go').onclick = async () => {
 };
 if (TOUCH) { $('minus').hidden = false; $('minus').onclick = () => { minus = !minus; $('minus').setAttribute('aria-pressed', minus); $('minus').classList.toggle('primary', minus); }; }
 $('order').onclick = () => { onKey = null; run({ ...R }); }; $('reset').onclick = () => { R = {}; notice = ''; touched(); };
+$('tsearch').oninput = filterTalents;
+$('share').onclick = async () => {
+  if (!D) return;
+  const code = E.sum(R) ? toCode(D, R) : '';
+  const p = new URLSearchParams(); if (S.lvl !== 60) p.set('lvl', S.lvl); if (S.race) p.set('race', S.race); p.set('tree', S.tree);
+  const hash = `#${S.cls}/${code}?${p.toString()}`;
+  const url = location.origin + location.pathname + hash;
+  history.replaceState(null, '', hash);
+  try { await navigator.clipboard.writeText(url); $('share').textContent = 'Линкът е копиран'; setTimeout(() => $('share').textContent = 'Сподели линк', 1800); } catch { prompt('Линк към билда:', url); }
+};
 $('copy').onclick = async () => { const c = toCode(D, R); try { await navigator.clipboard.writeText(c); $('copy').textContent = 'Копирано'; setTimeout(() => $('copy').textContent = 'Копирай код', 1500); } catch { prompt('Код на билда:', c); } };
 $('paste').onclick = () => { if (!D) return; const c = prompt('Сложи код на билд за ' + A.CL[S.cls] + ':'); if (c == null) return; const q = fromCode(D, T, c); if (!q) { notice = 'Този код не става за сегашното дърво.'; return draw(); } R = q; notice = ''; touched(); };
 $('upd').onclick = async () => { $('upd').disabled = true; $('status').textContent = 'Проверявам за промени…'; try { await fetch('/api/update', { method: 'POST', headers: { 'x-planner': '1' } }); } catch {} await status(); $('upd').disabled = false; };
 for (const b of document.querySelectorAll('.tabs button')) b.onclick = () => { tab = b.dataset.t; pane(); save(); };
-await loadClass(); await status(true); if (!WEB) setInterval(status, 15000);
+async function applyHash() {
+  const h = location.hash.slice(1); if (!h) return false;
+  const [path, qs = ''] = h.split('?'), [cls, code = ''] = path.split('/');
+  if (!A.CL[cls]) return false;
+  const p = new URLSearchParams(qs);
+  S.cls = cls;
+  if (p.has('lvl')) S.lvl = Math.max(1, Math.min(60, Math.round(Number(p.get('lvl'))) || 60));
+  if (p.has('race')) S.race = p.get('race');
+  if (p.has('tree')) S.tree = Math.max(0, Math.min(2, +p.get('tree') || 0));
+  $('lvl').value = S.lvl;
+  await loadClass();
+  if (code && D) { const q = fromCode(D, T, code); if (q) { R = q; O = []; draw(); } }
+  return true;
+}
+addEventListener('hashchange', applyHash);
+if (!(await applyHash())) await loadClass();
+await status(true); if (!WEB) setInterval(status, 15000);

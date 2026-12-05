@@ -207,34 +207,40 @@ export function fill(T, r, max = 51, prefer = USEFUL) {
   return r;
 }
 
-export function optimise(d, st, goalId, { base = {}, lvl = 60, runs = 10, onProgress } = {}) {
+export function optimise(d, st, goalId, { base = {}, lvl = 60, runs = 10, capstone = null, onProgress } = {}) {
   const T = flat(d), goal = GOALS[goalId], max = pointsAt(lvl), memo = new Map();
-  const names = USEFUL.filter(n => T.some(x => x.name === n));
-  const val = s => { const k = [...s].sort().join(); if (!memo.has(k)) { const r = expand(T, s, base, max); memo.set(k, r ? simulate(build(d, T, r, st, lvl), goal, 40).dmg - sum(r) * 1e-3 : -1); } return memo.get(k); };
+  const cap = capstone != null && max >= 31 ? T.find(x => x.tree === capstone && x.row === 7)?.name || null : null;
+  const names = [...new Set([...(cap ? [cap] : []), ...USEFUL])].filter(n => T.some(x => x.name === n));
+  const val = s => {
+    if (cap && !s.has(cap)) return -1;
+    const k = [...s].sort().join();
+    if (!memo.has(k)) { const r = expand(T, s, base, max); memo.set(k, r ? simulate(build(d, T, r, st, lvl), goal, 40).dmg - sum(r) * 1e-3 : -1); }
+    return memo.get(k);
+  };
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
   let top = null, topV = -1; const finals = [];
   for (let i = 0; i < runs; i++) {
-    let s = new Set();
+    let s = new Set(cap ? [cap] : []);
     const starts = [['Malice', 'Cold Blood', 'Opportunity', 'Improved Ambush', 'Initiative', 'Premeditation', 'Serrated Blades', 'Coup de Grace'],
       ['Malice', 'Ruthlessness', 'Vigor', 'Cold Blood', 'Relentless Strikes', 'Opportunity', 'Improved Ambush', 'Initiative', 'Premeditation', 'Serrated Blades', 'Preparation', 'Coup de Grace'],
       ['Malice', 'Lethality', 'Cold Blood', 'Seal Fate', 'Mutilate', 'Opportunity', 'Coup de Grace'], ['Malice', 'Opportunity', 'Improved Ambush', 'Initiative', 'Premeditation', 'Preparation', 'Boot Knife', 'Death Mark', 'Coup de Grace']];
-    if (i && starts[i - 1]) { const a = new Set(starts[i - 1]); if (val(a) >= 0) s = a; }
+    if (i && starts[i - 1]) { const a = new Set([...(cap ? [cap] : []), ...starts[i - 1]]); if (val(a) >= 0) s = a; }
     else if (i) for (const n of names.map(n => [rnd(), n]).sort((a, b) => a[0] - b[0]).map(a => a[1])) { const a = new Set(s).add(n); if (val(a) >= 0) s = a; }
     let cur = val(s);
     for (;;) {
       let bs = null, bv = cur + 1e-6;
       const tryS = a => { const v = val(a); if (v > bv) { bv = v; bs = a; } };
-      for (const n of names) if (s.has(n)) { const a = new Set(s); a.delete(n); tryS(a); } else {
+      for (const n of names) if (s.has(n)) { if (n === cap) continue; const a = new Set(s); a.delete(n); tryS(a); } else {
         tryS(new Set(s).add(n));
-        for (const m of s) { const a = new Set(s).add(n); a.delete(m); tryS(a); }
+        for (const m of s) { if (m === cap) continue; const a = new Set(s).add(n); a.delete(m); tryS(a); }
       }
-      if (!bs && !cur) { for (const a of names) for (const b of names) if (a < b) tryS(new Set([a, b])); }
+      if (!bs && cur <= 0) { for (const a of names) for (const b of names) if (a < b) tryS(new Set([...(cap ? [cap] : []), a, b])); }
       if (!bs) break; s = bs; cur = bv;
     }
     finals.push(s); onProgress?.((i + 1) / runs);
   }
   for (const s of finals) { const r = expand(T, s, base, max); if (!r) continue; const q = fill(T, r, max), v = simulate(build(d, T, q, st, lvl), goal, 250).dmg; if (v > topV) { topV = v; top = q; } }
-  return { ranks: top || fill(T, base, max), dmg: topV };
+  return { ranks: top || fill(T, cap ? (expand(T, [cap], base, max) || base) : base, max), dmg: topV };
 }
 
 // Order of points: always legal; next goes the target talent giving most damage per point.

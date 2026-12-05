@@ -7,6 +7,7 @@ import * as E from '../public/engine.js';
 import * as A from '../public/advise.js';
 import * as core from '../public/simcore.js';
 import { CLASSES, validate } from '../server.mjs';
+import { curatedFor } from './curated.mjs';
 const WEB = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(WEB), DIST = path.join(WEB, 'dist');
 const R = async (...p) => JSON.parse(await fs.readFile(path.join(...p), 'utf8')), W = async (f, o) => { const p = path.join(DIST, f); await fs.mkdir(path.dirname(p), { recursive: true }); await fs.writeFile(p, typeof o === 'string' ? o : JSON.stringify(o)); };
 const [P, ITEMS, NAMES, HEALS, ver, zip] = await Promise.all([...['presets', 'items', 'names', 'heals', 'version'].map(f => R(WEB, 'sim', f + '.json')), fs.readFile(path.join(WEB, 'sim', 'lib.wasm.gz'))]);
@@ -49,7 +50,7 @@ for (const f of ['app.js', 'more.js', 'engine.js', 'advise.js', 'heal.js', 'simc
 for (const f of ['env.js', 'api.js', 'simpool.js', 'simworker.js', 'icons.js', 'favicon.svg', 'sim/wasm_exec.js', 'sim/THIRD-PARTY.txt']) await W(path.basename(f), await fs.readFile(path.join(WEB, f), 'utf8'));
 let html = await fs.readFile(path.join(ROOT, 'public', 'index.html'), 'utf8');
 const sub = (a, b) => { if (html.split(a).length !== 2) throw new Error('index.html се промени: ' + a); html = html.replace(a, () => b); };
-sub('<title>Forever Planner</title>', '<title>WoW Help: билдове и симулатор за WoW Forever</title><meta name="description" content="Таланти, билдове, симулатор на демидж и лекуване за всички 9 класа в World of Warcraft: Forever. На български, безплатно, без регистрация."><meta name="theme-color" content="#1c262d">');
+sub('<title>Forever Planner</title>', '<title>WoW Help: билдове и симулатор за WoW Forever</title><meta name="description" content="Таланти, билдове, симулатор на демидж и лекуване за всички 9 класа в World of Warcraft: Forever. На български, безплатно, без регистрация."><meta name="theme-color" content="#15161b"><link rel="manifest" href="manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:locale" content="bg_BG"><meta property="og:site_name" content="WoW Help"><meta property="og:title" content="WoW Help — билдове и симулатор за WoW Forever"><meta property="og:description" content="Таланти, билдове по нива, реален симулатор на демидж и калкулатор за лекуване за всички 9 класа в WoW Forever. На български, без реклами."><meta property="og:url" content="https://wowhelpbg.web.app/"><meta name="twitter:card" content="summary">');
 sub('<link rel="icon" href="data:,">', '<link rel="icon" href="favicon.svg">');
 sub('<h1>Forever Planner</h1>', '<h1><img src="favicon.svg" alt="" width="44" height="44">WoW Help</h1>');
 sub('<button id="upd">', '<button id="upd" hidden>');
@@ -58,6 +59,7 @@ sub('Имената, иконите и текстовете са на Blizzard E
 await W('index.html', html);
 await W('404.html', '<!doctype html><html lang="bg"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Няма такава страница</title><link rel="stylesheet" href="/style.css"><header><h1>Няма такава страница</h1></header><section id="ask"><a href="/">Към началото</a></section></html>');
 await W('robots.txt', 'User-agent: *\nAllow: /\n');
+await W('manifest.webmanifest', { name: 'WoW Help — WoW Forever', short_name: 'WoW Help', description: 'Таланти, билдове и симулатор за WoW Forever на български.', start_url: '/', display: 'standalone', background_color: '#15161b', theme_color: '#15161b', icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' }] });
 const SIMFILES = {}, infos = {}, strip = o => JSON.stringify(o);
 SIMFILES['presets.json'] = strip(P); SIMFILES['items.json'] = strip(ITEMS.filter(x => x.r <= 60 && !x.s)); SIMFILES['names.json'] = strip(NAMES);
 const seen0 = await R(ROOT, 'data', 'status.json').catch(() => ({})), whens = CLASSES.map(c => seen0[c]?.when).filter(Boolean).sort();
@@ -76,6 +78,8 @@ for (const c of CLASSES) {
     if (o.code) add(o.code, { site: 'сметнат тук', label: x.name, tank, dps: o.dps, pref: 2 * o.dps / ref, note: `Сметнат със симулатора: ${Math.round(o.dps)} демидж в секунда, при ${Math.round(o.first)} за билда на авторите. Гледа само демидж в рейд на ниво 60.` });
     add(x.talents, { site: 'wowsims.com', url: 'https://www.wowsims.com/forever/', label: x.name + ' (WoWSims)', tank, dps: o.first, pref: 2 * o.first / ref, note: `Билд на авторите на WoWSims${tank ? '' : `: ${Math.round(o.first)} демидж в секунда`}. Направен е за рейд на ниво 60.` });
   }
+  // curated Healing / Leveling / PvP builds (validated 51/51 reaching row 7)
+  for (const b of curatedFor(c, D, T)) { const k = core.code(D, b.ranks); if (!seen.has(k)) { seen.add(k); builds.push(b); } }
   // builds published by other sites: only the points, the site's name and a link to the page
   const pub = await R(ROOT, 'data', `builds-${c}.json`).catch(() => ({ builds: [] }));
   for (const b of pub.builds) if (E.legal(T, b.ranks) && /^https:\/\//.test(b.url)) builds.push({ site: b.site, url: b.url, label: `${D.talents.trees[A.mainTree(T, b.ranks)].name} ${A.split(T, b.ranks).join('/')}`, kind: A.kind(b), page: '', how: b.how, ranks: b.ranks, ...(b.order ? { order: b.order } : {}) });

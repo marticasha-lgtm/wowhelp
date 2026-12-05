@@ -84,7 +84,7 @@ export function setup(ctx) {
     if (E.sum(ctx.R) !== 51) return [el('p', '', 'Първо сложи билд с 51 точки.')];
     let r = { ...ctx.R }, cur = await go(r, { iterations: 6000 }); const first = cur, log = [], ROUNDS = 6, tabu = new Set();
     for (let k = 0; k < ROUNDS; k++) {
-      const loss = [], gain = [], sp = A.split(ctx.T, r), have = ctx.T.filter(x => r[x.key]), open = ctx.T.filter(x => (r[x.key] || 0) < x.max && sp[x.tree] >= 5 * (x.row - 1)), all = have.length + open.length; let i = 0;
+      const loss = [], gain = [], sp = A.split(ctx.T, r), have = ctx.T.filter(x => r[x.key] && x.row < 7), open = ctx.T.filter(x => (r[x.key] || 0) < x.max && sp[x.tree] >= 5 * (x.row - 1)), all = have.length + open.length; let i = 0;
       for (const x of have) { step((k + i++ / all) / ROUNDS); const q = { ...r, [x.key]: r[x.key] - 1 }; if (!q[x.key]) delete q[x.key]; loss.push([x, cur.dps - (await go(q, { iterations: 800 })).dps]); }
       for (const x of open) { step((k + i++ / all) / ROUNDS); gain.push([x, (await go({ ...r, [x.key]: (r[x.key] || 0) + 1 }, { iterations: 800 })).dps - cur.dps]); }
       const pairs = [];

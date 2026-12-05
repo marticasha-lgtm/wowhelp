@@ -57,9 +57,9 @@ export function check(T, b) {
   return c;
 }
 export function advise(T, builds, p) {
-  if (p.use === 'pvp') builds = builds.filter(b => !b.note); // the website only has raid builds
+  if (p.use === 'pvp') builds = builds.filter(b => !b.note || b.kind === 'pvp'); // raid-only builds are skipped for PvP
   const out = []; const add = (title, why, q) => rank(T, builds, q, 1).forEach(b => out.push({ ...b, title, why, checks: check(T, b) }));
-  const level = builds.filter(b => !b.note), hasLevel = rank(T, level, { ...p, level: true }, 1).length; // raid builds only when there is nothing else
+  const level = builds.filter(b => !b.note || b.kind === 'level'), hasLevel = rank(T, level, { ...p, level: true }, 1).length; // raid builds only when there is nothing else
   if (p.level) (hasLevel ? (t, w, q) => rank(T, level, q, 1).forEach(b => out.push({ ...b, title: t, why: w, checks: check(T, b) })) : add)(p.side === 'heal' ? 'Вдигане на нива с лекуване в дънжъни' : 'Вдигане на нива', 'Вдигаш по реда до 60.', { ...p, level: true });
   if (p.side === 'heal' && HEAL[p.cls]) { const r = HEAL[p.cls].filter(t => t !== p.tree).flatMap(t => rank(T, builds, { ...p, tree: t, use: 'pve', level: false, side: 'heal' }, 1)).sort((a, b) => b.score - a.score)[0]; if (r) out.push({ ...r, title: 'Втори билд за лекуване', why: 'От ниво 40 има двойна специализация. Дотогава лекуваш с първия билд.', checks: check(T, r) }); }
   if (p.side === 'tank' && TANK[p.cls]) add('Билд за танк', 'От ниво 40 може да е втората ти специализация.', { ...p, tree: TANK[p.cls][0], tank: true, level: false, side: 'none', use: 'pve' });
