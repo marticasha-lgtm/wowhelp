@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Rogue. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "class": "Rogue",
  "talents": {
   "icon": "class_rogue",
@@ -467,7 +467,7 @@
       "passive": false,
       "icon": "ability_rogue_deadlybrew",
       "desc": [
-       "Instantly attacks with both weapons for 100% weapon damage plus an additional 36 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points."
+       "Instantly attacks with both weapons for 100% weapon damage plus an additional 44 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points."
       ],
       "complete": true,
       "confirmed": [
@@ -882,8 +882,8 @@
       "passive": true,
       "icon": "ability_dualwield",
       "desc": [
-       "Increases the damage done by your off-hand weapon by 25%.",
-       "Increases the damage done by your off-hand weapon by 50%."
+       "Increases the damage done by your off-hand weapon by 50%.",
+       "Increases the damage done by your off-hand weapon by 100%."
       ],
       "complete": true,
       "confirmed": [
@@ -891,7 +891,7 @@
        2
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-04",
       "classic": {
        "status": "changed",
        "tree": "Combat",
@@ -1508,11 +1508,11 @@
       "passive": true,
       "icon": "inv_sword_32",
       "desc": [
-       "Grants your Shank ability a 20% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
-       "Grants your Shank ability a 40% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
-       "Grants your Shank ability a 60% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
-       "Grants your Shank ability a 80% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy.",
-       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target. When it triggers, your next Finishing Move also costs 10 less Energy."
+       "Grants your Shank ability a 20% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+       "Grants your Shank ability a 40% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+       "Grants your Shank ability a 60% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+       "Grants your Shank ability a 80% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy.",
+       "Grants your Shank ability a 100% chance to add 2 Combo Points to the target and cause your next Finishing Move to cost 10 less Energy."
       ],
       "complete": true,
       "confirmed": [
@@ -1573,7 +1573,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Rogue numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Rogue trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. Some Rogue numbers follow Blizzard's development notes of 4 Dec 2026, ahead of any game data.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Rogue numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Rogue trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Rogue trees carry the server's hotfixes of 4 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
   "classic_total": 51
  },
  "spellbook": {
@@ -2808,14 +2808,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 6-10 damage\n 2 points: 11-15 damage\n 3 points: 16-20 damage\n 4 points: 21-25 damage\n 5 points: 26-30 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 7-11 damage\n 2 points: 13-17 damage\n 3 points: 19-23 damage\n 4 points: 25-29 damage\n 5 points: 31-35 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 1",
    "id": 2098,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 6-10 damage 2 points: 11-15 damage 3 points: 16-20 damage 4 points: 21-25 damage 5 points: 26-30 damage"
   },
   "Rogue|Eviscerate|Rank 2": {
    "l": [
@@ -2832,14 +2834,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 14-22 damage\n 2 points: 25-33 damage\n 3 points: 36-44 damage\n 4 points: 47-55 damage\n 5 points: 58-66 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 15-25 damage\n 2 points: 27-37 damage\n 3 points: 39-49 damage\n 4 points: 51-61 damage\n 5 points: 63-73 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 8",
    "id": 6760,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 14-22 damage 2 points: 25-33 damage 3 points: 36-44 damage 4 points: 47-55 damage 5 points: 58-66 damage"
   },
   "Rogue|Eviscerate|Rank 3": {
    "l": [
@@ -2856,14 +2860,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 25-39 damage\n 2 points: 44-58 damage\n 3 points: 63-77 damage\n 4 points: 82-96 damage\n 5 points: 101-115 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 27-43 damage\n 2 points: 48-64 damage\n 3 points: 69-85 damage\n 4 points: 90-106 damage\n 5 points: 111-127 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 16",
    "id": 6761,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 25-39 damage 2 points: 44-58 damage 3 points: 63-77 damage 4 points: 82-96 damage 5 points: 101-115 damage"
   },
   "Rogue|Eviscerate|Rank 4": {
    "l": [
@@ -2880,14 +2886,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 41-61 damage\n 2 points: 72-92 damage\n 3 points: 103-123 damage\n 4 points: 134-154 damage\n 5 points: 165-185 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 45-67 damage\n 2 points: 79-101 damage\n 3 points: 113-135 damage\n 4 points: 147-169 damage\n 5 points: 181-203 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 24",
    "id": 6762,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 41-61 damage 2 points: 72-92 damage 3 points: 103-123 damage 4 points: 134-154 damage 5 points: 165-185 damage"
   },
   "Rogue|Eviscerate|Rank 5": {
    "l": [
@@ -2904,14 +2912,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 60-90 damage\n 2 points: 105-135 damage\n 3 points: 150-180 damage\n 4 points: 195-225 damage\n 5 points: 240-270 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 67-99 damage\n 2 points: 117-149 damage\n 3 points: 167-199 damage\n 4 points: 217-249 damage\n 5 points: 267-299 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 32",
    "id": 8623,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 60-90 damage 2 points: 105-135 damage 3 points: 150-180 damage 4 points: 195-225 damage 5 points: 240-270 damage"
   },
   "Rogue|Eviscerate|Rank 6": {
    "l": [
@@ -2928,14 +2938,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 93-137 damage\n 2 points: 164-208 damage\n 3 points: 235-279 damage\n 4 points: 306-350 damage\n 5 points: 377-421 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 104-152 damage\n 2 points: 183-231 damage\n 3 points: 262-310 damage\n 4 points: 341-389 damage\n 5 points: 420-468 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 8624,
    "sc": "Physical",
-   "cs": "same",
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 93-137 damage 2 points: 164-208 damage 3 points: 235-279 damage 4 points: 306-350 damage 5 points: 377-421 damage",
    "cx": "Classic Era's own tooltip for rank 6 says 99-143 damage at 1 point to 407-451 at 5, numbers its spell row does not give: the row is 93-137 to 377-421, the same as Forever's."
   },
   "Rogue|Eviscerate|Rank 7": {
@@ -2953,14 +2965,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 144-212 damage\n 2 points: 254-322 damage\n 3 points: 364-432 damage\n 4 points: 474-542 damage\n 5 points: 584-652 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 160-234 damage\n 2 points: 282-356 damage\n 3 points: 404-478 damage\n 4 points: 526-600 damage\n 5 points: 648-722 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 48",
    "id": 11299,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 144-212 damage 2 points: 254-322 damage 3 points: 364-432 damage 4 points: 474-542 damage 5 points: 584-652 damage"
   },
   "Rogue|Eviscerate|Rank 8": {
    "l": [
@@ -2977,14 +2991,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 199-295 damage\n 2 points: 350-446 damage\n 3 points: 501-597 damage\n 4 points: 652-748 damage\n 5 points: 803-899 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 222-328 damage\n 2 points: 390-496 damage\n 3 points: 558-664 damage\n 4 points: 726-832 damage\n 5 points: 894-1,000 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 56",
    "id": 11300,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 199-295 damage 2 points: 350-446 damage 3 points: 501-597 damage 4 points: 652-748 damage 5 points: 803-899 damage"
   },
   "Rogue|Eviscerate|Rank 9": {
    "l": [
@@ -3001,14 +3017,16 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 224-332 damage\n 2 points: 394-502 damage\n 3 points: 564-672 damage\n 4 points: 734-842 damage\n 5 points: 904-1,012 damage",
+   "d": "Finishing move that causes damage per combo point, increased by Attack Power:\n 1 point : 249-369 damage\n 2 points: 438-558 damage\n 3 points: 627-747 damage\n 4 points: 816-936 damage\n 5 points: 1,005-1,125 damage",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 31016,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Finishing move that causes damage per combo point, increased by Attack Power: 1 point : 224-332 damage 2 points: 394-502 damage 3 points: 564-672 damage 4 points: 734-842 damage 5 points: 904-1012 damage"
   },
   "Rogue|Expose Armor|Rank 1": {
    "l": [
@@ -3155,14 +3173,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 144 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 168 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 14",
    "id": 703,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 144 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Garrote|Rank 2": {
    "l": [
@@ -3179,14 +3199,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 204 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 240 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 22",
    "id": 8631,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 204 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Garrote|Rank 3": {
    "l": [
@@ -3203,14 +3225,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 282 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 330 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 30",
    "id": 8632,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 282 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Garrote|Rank 4": {
    "l": [
@@ -3227,14 +3251,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 354 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 420 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 38",
    "id": 8633,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 354 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Garrote|Rank 5": {
    "l": [
@@ -3251,14 +3277,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 444 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 522 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 46",
    "id": 11289,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 444 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Garrote|Rank 6": {
    "l": [
@@ -3275,14 +3303,16 @@
      ""
     ]
    ],
-   "d": "Garrote the enemy, causing 552 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
+   "d": "Garrote the enemy, causing 654 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 54",
    "id": 11290,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Garrote the enemy, causing 552 damage over 18 sec, increased by your Attack Power. Must be stealthed and behind the target. Awards 1 combo point."
   },
   "Rogue|Kidney Shot|Rank 1": {
    "l": [
@@ -3347,9 +3377,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 36 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 44 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 40",
    "id": 399956,
@@ -3371,9 +3401,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 51 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 63 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 50",
    "id": 1241582,
@@ -3395,9 +3425,9 @@
      ""
     ]
    ],
-   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 71 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
+   "d": "Instantly attacks with both weapons for 100% weapon damage plus an additional 88 with each weapon. Damage increased by 50% against Poisoned targets. Awards 2 Combo Points.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 1241584,
@@ -3419,9 +3449,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 25 damage over 8 secs\n 2 points: 37 damage over 10 secs\n 3 points: 51 damage over 12 secs\n 4 points: 68 damage over 14 secs\n 5 points: 87 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 30 damage over 8 secs\n 2 points: 44 damage over 10 secs\n 3 points: 61 damage over 12 secs\n 4 points: 81 damage over 14 secs\n 5 points: 104 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 20",
    "id": 1943,
@@ -3445,9 +3475,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 35 damage over 8 secs\n 2 points: 53 damage over 10 secs\n 3 points: 74 damage over 12 secs\n 4 points: 99 damage over 14 secs\n 5 points: 127 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 40 damage over 8 secs\n 2 points: 61 damage over 10 secs\n 3 points: 86 damage over 12 secs\n 4 points: 115 damage over 14 secs\n 5 points: 148 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 28",
    "id": 8639,
@@ -3471,9 +3501,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 53 damage over 8 secs\n 2 points: 79 damage over 10 secs\n 3 points: 109 damage over 12 secs\n 4 points: 143 damage over 14 secs\n 5 points: 183 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 63 damage over 8 secs\n 2 points: 93 damage over 10 secs\n 3 points: 128 damage over 12 secs\n 4 points: 169 damage over 14 secs\n 5 points: 216 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 36",
    "id": 8640,
@@ -3497,9 +3527,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 76 damage over 8 secs\n 2 points: 110 damage over 10 secs\n 3 points: 149 damage over 12 secs\n 4 points: 195 damage over 14 secs\n 5 points: 246 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 90 damage over 8 secs\n 2 points: 130 damage over 10 secs\n 3 points: 177 damage over 12 secs\n 4 points: 231 damage over 14 secs\n 5 points: 292 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 44",
    "id": 11273,
@@ -3523,9 +3553,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 105 damage over 8 secs\n 2 points: 151 damage over 10 secs\n 3 points: 207 damage over 12 secs\n 4 points: 270 damage over 14 secs\n 5 points: 342 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 124 damage over 8 secs\n 2 points: 179 damage over 10 secs\n 3 points: 244 damage over 12 secs\n 4 points: 319 damage over 14 secs\n 5 points: 404 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 52",
    "id": 11274,
@@ -3549,9 +3579,9 @@
      ""
     ]
    ],
-   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 159 damage over 8 secs\n 2 points: 222 damage over 10 secs\n 3 points: 295 damage over 12 secs\n 4 points: 377 damage over 14 secs\n 5 points: 469 damage over 16 secs",
+   "d": "Finishing move that causes damage over time, increased by your Attack Power. Lasts longer per combo point:\n 1 point : 186 damage over 8 secs\n 2 points: 261 damage over 10 secs\n 3 points: 346 damage over 12 secs\n 4 points: 443 damage over 14 secs\n 5 points: 551 damage over 16 secs",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 60",
    "id": 11275,
@@ -4664,7 +4694,7 @@
    ],
    "d": "An instant strike that deals 145% weapon damage (210% if a Dagger is equipped) and causes the target to take 40% increased Rupture and Garrote damage from the Rogue. Lasts 15 sec. Awards 1 Combo Point.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-04",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
    "r": "",
    "lv": "Learned at level 30",
    "id": 16511,
