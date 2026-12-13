@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Paladin. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-12-08",
+ "generated": "2026-12-12",
  "class": "Paladin",
  "talents": {
   "icon": "class_paladin",
@@ -215,11 +215,11 @@
       "passive": true,
       "icon": "spell_holy_greaterheal",
       "desc": [
-       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 20% chance to gain Mana equal to 50% of the base cost of the spell.",
-       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 40% chance to gain Mana equal to 50% of the base cost of the spell.",
-       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 60% chance to gain Mana equal to 50% of the base cost of the spell.",
-       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 80% chance to gain Mana equal to 50% of the base cost of the spell.",
-       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to 50% of the base cost of the spell."
+       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 20% chance to gain Mana equal to 70% of the base cost of the spell.",
+       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 40% chance to gain Mana equal to 70% of the base cost of the spell.",
+       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 60% chance to gain Mana equal to 70% of the base cost of the spell.",
+       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 80% chance to gain Mana equal to 70% of the base cost of the spell.",
+       "After getting a critical effect from your Flash of Light, Holy Light, Light's Vigil, or Holy Shock heal spell you have a 100% chance to gain Mana equal to 70% of the base cost of the spell."
       ],
       "complete": true,
       "confirmed": [
@@ -230,6 +230,7 @@
        5
       ],
       "src": "beta",
+      "hotfix": "2026-12-12",
       "req": "Reverence",
       "classic": {
        "status": "changed",
@@ -292,8 +293,8 @@
       "passive": true,
       "icon": "ability_paladin_infusionoflight",
       "desc": [
-       "Your Holy Shock and Flash of Light critical hits reduce the cast time of your next Holy Light cast within 15 sec by 0.5 sec.",
-       "Your Holy Shock and Flash of Light critical hits reduce the cast time of your next Holy Light cast within 15 sec by 1.0 sec."
+       "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light casts by 0.5 sec for 15 sec.",
+       "Your Holy Shock and Flash of Light critical hits reduce the cast time of your Holy Light casts by 1.0 sec for 15 sec."
       ],
       "complete": true,
       "confirmed": [
@@ -301,6 +302,7 @@
        2
       ],
       "src": "beta",
+      "hotfix": "2026-12-12",
       "classic": {
        "status": "new"
       }
@@ -313,15 +315,15 @@
       "passive": false,
       "icon": "spell_holy_greaterblessingoflight",
       "desc": [
-       "Swear an Oath to protect target ally for 1 hour, increasing the healing of your Holy Light on them by up to 600, your Flash of Light by up to 175, and your Holy Shock by up to 345. Only one Oath of Light may be sworn by the Paladin at any one time."
+       "Swear an Oath to protect target ally for 1 hour, increasing the healing of your Holy Light on them by up to 600, your Flash of Light by up to 350, and your Holy Shock by up to 600. Only one Oath of Light may be sworn by the Paladin at any one time."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-12-04",
-      "cost": "8% of base mana | 40 yd range | Instant",
+      "hotfix": "2026-12-12",
+      "cost": "40 yd range | Instant",
       "classic": {
        "status": "new"
       }
@@ -355,14 +357,14 @@
       "passive": false,
       "icon": "spell_holy_searinglight",
       "desc": [
-       "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 132 to 142 healing to an ally."
+       "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 264 to 284 healing to an ally."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-12-04",
+      "hotfix": "2026-12-12",
       "cost": "160 Mana | Enemy: 20 yd range | Friendly: 40 yd range | Instant | 10 sec cooldown",
       "classic": {
        "status": "changed",
@@ -444,8 +446,9 @@
        1
       ],
       "src": "beta",
+      "hotfix": "2026-12-12",
       "req": "Holy Shock",
-      "cost": "730 Mana | 40 yd range | 1.5 sec cast | 6 sec cooldown",
+      "cost": "584 Mana | 40 yd range | 1.5 sec cast | 6 sec cooldown",
       "classic": {
        "status": "new"
       }
@@ -1458,7 +1461,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Paladin numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Paladin trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Paladin trees carry the server's hotfixes of 25 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Paladin trees carry the server's hotfixes of 4 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Paladin numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Paladin trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Paladin trees carry the server's hotfixes of 25 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Paladin trees carry the server's hotfixes of 4 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. Some Paladin numbers follow Blizzard's development notes of 12 Dec 2026, ahead of any game data.",
   "classic_total": 44
  },
  "spellbook": {
@@ -3426,9 +3429,9 @@
      "10 sec cooldown"
     ]
    ],
-   "d": "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 132 to 142 healing to an ally.",
+   "d": "Blasts the target with Holy energy, causing 129 to 139 Holy damage to an enemy, or 264 to 284 healing to an ally.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 30",
    "id": 1311606,
@@ -3453,9 +3456,9 @@
      "10 sec cooldown"
     ]
    ],
-   "d": "Blasts the target with Holy energy, causing 175 to 189 Holy damage to an enemy, or 180 to 194 healing to an ally.",
+   "d": "Blasts the target with Holy energy, causing 175 to 189 Holy damage to an enemy, or 360 to 388 healing to an ally.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 40",
    "id": 20473,
@@ -3490,9 +3493,9 @@
      "10 sec cooldown"
     ]
    ],
-   "d": "Blasts the target with Holy energy, causing 248 to 268 Holy damage to an enemy, or 266 to 286 healing to an ally.",
+   "d": "Blasts the target with Holy energy, causing 248 to 268 Holy damage to an enemy, or 532 to 572 healing to an ally.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 48",
    "id": 20929,
@@ -3527,9 +3530,9 @@
      "10 sec cooldown"
     ]
    ],
-   "d": "Blasts the target with Holy energy, causing 334 to 362 Holy damage to an enemy, or 369 to 399 healing to an ally.",
+   "d": "Blasts the target with Holy energy, causing 334 to 362 Holy damage to an enemy, or 738 to 798 healing to an ally.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 56",
    "id": 20930,
@@ -3694,7 +3697,7 @@
   "Paladin|Light's Vigil|Rank 1": {
    "l": [
     [
-     "730 Mana",
+     "584 Mana",
      "40 yd range"
     ],
     [
@@ -3704,7 +3707,7 @@
    ],
    "d": "Applies Light's Vigil to a friendly target for 30 sec. The caster's next Holy Shock on the target incurs no cooldown and heals the target and their party for 325 to 343. Only one Vigil per Paladin may be active in each party.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 40",
    "id": 1310911,
@@ -3716,7 +3719,7 @@
   "Paladin|Light's Vigil|Rank 2": {
    "l": [
     [
-     "1,000 Mana",
+     "800 Mana",
      "40 yd range"
     ],
     [
@@ -3726,7 +3729,7 @@
    ],
    "d": "Applies Light's Vigil to a friendly target for 30 sec. The caster's next Holy Shock on the target incurs no cooldown and heals the target and their party for 486 to 514. Only one Vigil per Paladin may be active in each party.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 50",
    "id": 1311590,
@@ -3737,7 +3740,7 @@
   "Paladin|Light's Vigil|Rank 3": {
    "l": [
     [
-     "1,340 Mana",
+     "1,072 Mana",
      "40 yd range"
     ],
     [
@@ -3747,7 +3750,7 @@
    ],
    "d": "Applies Light's Vigil to a friendly target for 30 sec. The caster's next Holy Shock on the target incurs no cooldown and heals the target and their party for 684 to 724. Only one Vigil per Paladin may be active in each party.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 60",
    "id": 1311595,
@@ -3758,7 +3761,7 @@
   "Paladin|Oath of Light|": {
    "l": [
     [
-     "8% of base mana",
+     "",
      "40 yd range"
     ],
     [
@@ -3766,9 +3769,9 @@
      ""
     ]
    ],
-   "d": "Swear an Oath to protect target ally for 1 hour, increasing the healing of your Holy Light on them by up to 380, your Flash of Light by up to 110, and your Holy Shock by up to 218. Only one Oath of Light may be sworn by the Paladin at any one time.",
+   "d": "Swear an Oath to protect target ally for 1 hour, increasing the healing of your Holy Light on them by up to 380, your Flash of Light by up to 221, and your Holy Shock by up to 380. Only one Oath of Light may be sworn by the Paladin at any one time.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, server hotfix 2026-12-04",
+   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
    "r": "",
    "lv": "Learned at level 25",
    "id": 1328548,
