@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Mage. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-12-12",
+ "generated": "2026-12-21",
  "class": "Mage",
  "talents": {
   "icon": "class_mage",
@@ -1448,11 +1448,11 @@
       "passive": true,
       "icon": "spell_frost_chillingblast",
       "desc": [
-       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
-       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
-       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
-       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times.",
-       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times."
+       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 20% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 40% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 60% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 80% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times.",
+       "Gives your Frostbolt and Fingers of Frost empowered Ice Lance spells a 100% chance to apply Winter's Chill, increasing the target's damage taken from your next Cone of Cold by 20% and it gains an additional 7% of your spell damage, stacking up to 5 times. Frostbolt's chance is reduced for ranks with shorter base cast times."
       ],
       "complete": true,
       "confirmed": [
@@ -1463,7 +1463,7 @@
        5
       ],
       "src": "beta",
-      "hotfix": "2026-11-03",
+      "hotfix": "2026-12-14",
       "classic": {
        "status": "changed",
        "tree": "Frost",
@@ -1481,13 +1481,14 @@
       "passive": false,
       "icon": "spell_ice_lament",
       "desc": [
-       "Shield yourself, absorbing 447 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
+       "Shield yourself, absorbing 537 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
+      "hotfix": "2026-12-11",
       "req": "Cold Snap",
       "cost": "305 Mana | Instant | 30 sec cooldown",
       "classic": {
@@ -1511,7 +1512,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Mage numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Mage trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Mage numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Mage trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Mage trees carry the server's hotfixes of 11 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Mage trees carry the server's hotfixes of 14 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
   "classic_total": 49
  },
  "spellbook": {
@@ -4190,14 +4191,16 @@
      ""
     ]
    ],
-   "d": "Absorbs 120 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+   "d": "Absorbs 144 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 20",
    "id": 1463,
    "sc": "Arcane",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Absorbs 120 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
   },
   "Mage|Mana Shield|Rank 2": {
    "l": [
@@ -4210,14 +4213,16 @@
      ""
     ]
    ],
-   "d": "Absorbs 210 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+   "d": "Absorbs 252 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 28",
    "id": 8494,
    "sc": "Arcane",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Absorbs 210 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
   },
   "Mage|Mana Shield|Rank 3": {
    "l": [
@@ -4230,14 +4235,16 @@
      ""
     ]
    ],
-   "d": "Absorbs 300 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+   "d": "Absorbs 360 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 36",
    "id": 8495,
    "sc": "Arcane",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Absorbs 300 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
   },
   "Mage|Mana Shield|Rank 4": {
    "l": [
@@ -4250,14 +4257,16 @@
      ""
     ]
    ],
-   "d": "Absorbs 390 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+   "d": "Absorbs 468 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 44",
    "id": 10191,
    "sc": "Arcane",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Absorbs 390 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
   },
   "Mage|Mana Shield|Rank 5": {
    "l": [
@@ -4270,14 +4279,16 @@
      ""
     ]
    ],
-   "d": "Absorbs 480 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
+   "d": "Absorbs 518 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 52",
    "id": 10192,
    "sc": "Arcane",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "n",
+   "cd": "Absorbs 480 physical damage, draining mana instead. Drains 2 mana per damage absorbed. Lasts 1 min."
   },
   "Mage|Mana Shield|Rank 6": {
    "l": [
@@ -5137,9 +5148,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 162 Fire damage. Lasts 30 sec.",
+   "d": "Absorbs 211 Fire damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 20",
    "id": 543,
@@ -5159,9 +5170,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 285 Fire damage. Lasts 30 sec.",
+   "d": "Absorbs 369 Fire damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 30",
    "id": 8457,
@@ -5181,9 +5192,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 463 Fire damage. Lasts 30 sec.",
+   "d": "Absorbs 602 Fire damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 40",
    "id": 8458,
@@ -5203,9 +5214,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 668 Fire damage. Lasts 30 sec.",
+   "d": "Absorbs 768 Fire damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 50",
    "id": 10223,
@@ -6548,9 +6559,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 162 Frost damage. Lasts 30 sec.",
+   "d": "Absorbs 211 Frost damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 22",
    "id": 6143,
@@ -6570,9 +6581,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 284 Frost damage. Lasts 30 sec.",
+   "d": "Absorbs 369 Frost damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 32",
    "id": 8461,
@@ -6592,9 +6603,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 463 Frost damage. Lasts 30 sec.",
+   "d": "Absorbs 602 Frost damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 42",
    "id": 8462,
@@ -6614,9 +6625,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Absorbs 668 Frost damage. Lasts 30 sec.",
+   "d": "Absorbs 768 Frost damage. Lasts 30 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 52",
    "id": 10177,
@@ -7014,9 +7025,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Shield yourself, absorbing 447 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
+   "d": "Shield yourself, absorbing 537 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 40",
    "id": 11426,
@@ -7037,9 +7048,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Shield yourself, absorbing 561 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
+   "d": "Shield yourself, absorbing 672 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 46",
    "id": 13031,
@@ -7059,9 +7070,9 @@
      "30 sec cooldown"
     ]
    ],
-   "d": "Shield yourself, absorbing 692 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
+   "d": "Shield yourself, absorbing 762 damage and increasing your Frost damage by 15% for 1 min. While shielded, your Frost damage is increased by an additional 5% and you do not lose casting time when you take damage.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 52",
    "id": 13032,
@@ -7318,7 +7329,7 @@
      ],
      [
       "Touch of the Grave",
-      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, up to 5% of your maximum Health. 15 sec internal cooldown. Does not break crowd control.",
+      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, dealing up to 4% of your maximum Health and healing you for up to 5%. 15 sec internal cooldown. Does not break crowd control.",
       "spell_shadow_fingerofdeath"
      ]
     ]

@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Warlock. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-12-12",
+ "generated": "2026-12-21",
  "class": "Warlock",
  "talents": {
   "icon": "class_warlock",
@@ -3940,9 +3940,9 @@
      ""
     ]
    ],
-   "d": "Transfers 10 health every 1 second from the target to the caster. Lasts 5 sec.",
+   "d": "Transfers 12 health every 1 second from the target to the caster. Lasts 5 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 14",
    "id": 689,
@@ -3970,9 +3970,9 @@
      ""
     ]
    ],
-   "d": "Transfers 14 health every 1 second from the target to the caster. Lasts 5 sec.",
+   "d": "Transfers 17 health every 1 second from the target to the caster. Lasts 5 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 22",
    "id": 699,
@@ -3993,9 +3993,9 @@
      ""
     ]
    ],
-   "d": "Transfers 22 health every 1 second from the target to the caster. Lasts 5 sec.",
+   "d": "Transfers 26 health every 1 second from the target to the caster. Lasts 5 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 30",
    "id": 709,
@@ -4016,9 +4016,9 @@
      ""
     ]
    ],
-   "d": "Transfers 28 health every 1 second from the target to the caster. Lasts 5 sec.",
+   "d": "Transfers 34 health every 1 second from the target to the caster. Lasts 5 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 38",
    "id": 7651,
@@ -4039,9 +4039,9 @@
      ""
     ]
    ],
-   "d": "Transfers 39 health every 1 second from the target to the caster. Lasts 5 sec.",
+   "d": "Transfers 43 health every 1 second from the target to the caster. Lasts 5 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-11",
    "r": "",
    "lv": "Learned at level 46",
    "id": 11699,
@@ -4738,9 +4738,9 @@
      ""
     ]
    ],
-   "d": "Creates a Minor Healthstone that can be used to instantly restore 120 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
+   "d": "Creates a Minor Healthstone that can be used to instantly restore 150 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 10",
    "id": 6201,
@@ -4765,9 +4765,9 @@
      ""
     ]
    ],
-   "d": "Creates a Lesser Healthstone that can be used to instantly restore 300 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
+   "d": "Creates a Lesser Healthstone that can be used to instantly restore 375 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 22",
    "id": 6202,
@@ -4792,9 +4792,9 @@
      ""
     ]
    ],
-   "d": "Creates a Healthstone that can be used to instantly restore 600 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
+   "d": "Creates a Healthstone that can be used to instantly restore 750 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 34",
    "id": 5699,
@@ -4818,9 +4818,9 @@
      ""
     ]
    ],
-   "d": "Creates a Greater Healthstone that can be used to instantly restore 960 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
+   "d": "Creates a Greater Healthstone that can be used to instantly restore 1,200 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 46",
    "id": 11729,
@@ -4845,9 +4845,9 @@
      ""
     ]
    ],
-   "d": "Creates a Major Healthstone that can be used to instantly restore 1,440 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
+   "d": "Creates a Major Healthstone that can be used to instantly restore 1,800 health.\n\nConjured items disappear if logged out for more than 15 minutes.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 58",
    "id": 11730,
@@ -5355,9 +5355,9 @@
      ""
     ]
    ],
-   "d": "Gives 12 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 15 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 12",
    "id": 755,
@@ -5377,9 +5377,9 @@
      ""
     ]
    ],
-   "d": "Gives 24 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 30 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 20",
    "id": 3698,
@@ -5399,9 +5399,9 @@
      ""
     ]
    ],
-   "d": "Gives 43 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 54 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 28",
    "id": 3699,
@@ -5421,9 +5421,9 @@
      ""
     ]
    ],
-   "d": "Gives 64 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 80 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 36",
    "id": 3700,
@@ -5453,9 +5453,9 @@
      ""
     ]
    ],
-   "d": "Gives 89 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 111 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 44",
    "id": 11693,
@@ -5485,9 +5485,9 @@
      ""
     ]
    ],
-   "d": "Gives 119 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 149 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 52",
    "id": 11694,
@@ -5517,9 +5517,9 @@
      ""
     ]
    ],
-   "d": "Gives 153 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
+   "d": "Gives 191 health to the caster's pet every second for 10 sec as long as the caster channels. Generates reduced threat.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-08",
    "r": "",
    "lv": "Learned at level 60",
    "id": 11695,
@@ -8854,7 +8854,7 @@
      ],
      [
       "Touch of the Grave",
-      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, up to 5% of your maximum Health. 15 sec internal cooldown. Does not break crowd control.",
+      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, dealing up to 4% of your maximum Health and healing you for up to 5%. 15 sec internal cooldown. Does not break crowd control.",
       "spell_shadow_fingerofdeath"
      ]
     ]

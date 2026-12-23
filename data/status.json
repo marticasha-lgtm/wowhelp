@@ -2,46 +2,46 @@
  "warrior": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "paladin": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "hunter": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "rogue": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "priest": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "shaman": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "mage": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "warlock": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  },
  "druid": {
   "ok": true,
   "error": null,
-  "when": "2026-12-22T11:34:21.070Z"
+  "when": "2026-12-23T11:27:53.841Z"
  }
 }

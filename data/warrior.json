@@ -1,6 +1,6 @@
 {
  "_readme": "talentsforever.com data export for the Warrior. Fan-made WoW Forever talent calculator; talents, racials, Legacy perks and the class spellbooks come from the WoW Forever client's own data files (the site began as frame-by-frame reads of the BlizzCon 2026 demo), so numbers can lag live tuning. A class can carry the server's hotfixes over the build it was read from, where the client's files do not have them: that class's talents.source line says so and names the days, and a spell rank a hotfix changed names it in its src. talents: per class, trees with talents (row/col are 1-based grid positions, max is the rank cap, desc lists the tooltip text of each rank, rank 1 first, as the client's files give it at level 60, or in the game's own words where a rank was read in game; confirmed lists the ranks whose text is real and not an estimate, which is every rank for trees from the beta client; classic compares the talent with Classic Era: status same, moved, changed or new, Classic's tree, row, col, rank count and rank 1 text, and renamed, note or replaces where they apply). spellbooks: per class, every trainer spell to level 60 with every rank (levels = the level each rank is learned at; checked = that class's city trainer was read in game, the rest are from the files only; the General tab is kept by hand from the demo and in-game reads). spell_desc: tooltip text keyed class|spell|rank, s=beta means the beta client's text at level 60 with no gear, s=demo means read off the BlizzCon demo footage, or read in game where src begins Read in game, s=classic means Wowhead Classic fallback, nt=1, 2, 3 or 4 means the class trainer does not sell that rank (1 portal trainer, 2 tome, quest or drop, 3 comes with the talent: taking the talent puts it in the book, 4 not sold by the class trainer, checked in game, and where it is learned is not known yet), ns=quest means a class quest teaches it (Wowhead Forever and Blizzard's notes), not a trainer read. racials and legacy: racial abilities and the Legacy perk trees. License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). You may copy, adapt and republish this data, including commercially, as long as you credit talentsforever.com with a link. Game names, icons and tooltip text belong to Blizzard Entertainment.",
- "generated": "2026-12-12",
+ "generated": "2026-12-21",
  "class": "Warrior",
  "talents": {
   "icon": "class_warrior",
@@ -243,15 +243,15 @@
       "passive": false,
       "icon": "inv_spear_01",
       "desc": [
-       "A brutal attack that deals 75% weapon damage and generates 15 Rage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets, and targets with an active Physical damage absorb. Mounted targets are dismounted."
+       "A brutal attack that generates 15 Rage and deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets, and targets with an active Physical damage Absorb effect. Mounted targets are dismounted."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
-      "hotfix": "2026-12-12",
-      "cost": "Melee Range | Instant | 20 sec cooldown | Requires Battle Stance",
+      "hotfix": "2026-12-15",
+      "cost": "Melee Range | Instant | 15 sec cooldown | Requires Battle Stance",
       "classic": {
        "status": "new"
       }
@@ -456,17 +456,18 @@
       "passive": false,
       "icon": "ability_warrior_savageblow",
       "desc": [
-       "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
+       "A vicious strike that deals 150% weapon damage plus 127 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
       ],
       "complete": true,
       "confirmed": [
        1
       ],
       "src": "beta",
+      "hotfix": "2026-12-15",
       "req": "Sweeping Strikes",
       "cost": "30 Rage | Melee Range | Instant | 6 sec cooldown",
       "classic": {
-       "status": "same",
+       "status": "changed",
        "tree": "Arms",
        "row": 7,
        "col": 2,
@@ -719,11 +720,11 @@
       "passive": true,
       "icon": "spell_shadow_unholyfrenzy",
       "desc": [
-       "Gives you a 30% chance to deal 2% increased Physical damage for 12 sec after being the victim of any damaging attack, and a 100% chance to deal 5% increased Physical damage for 12 sec after being the victim of a critical strike.",
-       "Gives you a 30% chance to deal 4% increased Physical damage for 12 sec after being the victim of any damaging attack, and a 100% chance to deal 10% increased Physical damage for 12 sec after being the victim of a critical strike.",
-       "Gives you a 30% chance to deal 6% increased Physical damage for 12 sec after being the victim of any damaging attack, and a 100% chance to deal 15% increased Physical damage for 12 sec after being the victim of a critical strike.",
-       "Gives you a 30% chance to deal 8% increased Physical damage for 12 sec after being the victim of any damaging attack, and a 100% chance to deal 20% increased Physical damage for 12 sec after being the victim of a critical strike.",
-       "Gives you a 30% chance to deal 10% increased Physical damage for 12 sec after being the victim of any damaging attack, and a 100% chance to deal 25% increased Physical damage for 12 sec after being the victim of a critical strike."
+       "Gives you a 30% chance to deal 2% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 5% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec.",
+       "Gives you a 30% chance to deal 4% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 10% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec.",
+       "Gives you a 30% chance to deal 6% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 15% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec.",
+       "Gives you a 30% chance to deal 8% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 20% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec.",
+       "Gives you a 30% chance to deal 10% increased Physical damage after being the victim of any damaging attack, and a 100% chance to deal 25% increased Physical damage after being the victim of a Critical Strike. Lasts 12 sec."
       ],
       "complete": true,
       "confirmed": [
@@ -734,7 +735,7 @@
        5
       ],
       "src": "beta",
-      "hotfix": "2026-12-12",
+      "hotfix": "2026-12-15",
       "classic": {
        "status": "changed",
        "tree": "Fury",
@@ -1093,27 +1094,24 @@
      },
      {
       "name": "Iron Will",
-      "max": 5,
+      "max": 3,
       "row": 1,
       "col": 3,
       "passive": true,
       "icon": "spell_magic_magearmor",
       "desc": [
-       "Reduces the duration of Stun and Fear effects inflicted on you by 3%.",
-       "Reduces the duration of Stun and Fear effects inflicted on you by 6%.",
-       "Reduces the duration of Stun and Fear effects inflicted on you by 9%.",
-       "Reduces the duration of Stun and Fear effects inflicted on you by 12%.",
+       "Reduces the duration of Stun and Fear effects inflicted on you by 5%.",
+       "Reduces the duration of Stun and Fear effects inflicted on you by 10%.",
        "Reduces the duration of Stun and Fear effects inflicted on you by 15%."
       ],
       "complete": true,
       "confirmed": [
        1,
        2,
-       3,
-       4,
-       5
+       3
       ],
       "src": "beta",
+      "hotfix": "2026-12-15",
       "classic": {
        "status": "changed",
        "tree": "Protection",
@@ -1477,11 +1475,11 @@
       "passive": true,
       "icon": "inv_shield_04",
       "desc": [
-       "Increases all damage you deal by 2% while a shield is equipped.",
-       "Increases all damage you deal by 4% while a shield is equipped.",
-       "Increases all damage you deal by 6% while a shield is equipped.",
-       "Increases all damage you deal by 8% while a shield is equipped.",
-       "Increases all damage you deal by 10% while a shield is equipped."
+       "Increases all Physical damage you deal by 2% while a shield is equipped.",
+       "Increases all Physical damage you deal by 4% while a shield is equipped.",
+       "Increases all Physical damage you deal by 6% while a shield is equipped.",
+       "Increases all Physical damage you deal by 8% while a shield is equipped.",
+       "Increases all Physical damage you deal by 10% while a shield is equipped."
       ],
       "complete": true,
       "confirmed": [
@@ -1492,6 +1490,7 @@
        5
       ],
       "src": "beta",
+      "hotfix": "2026-12-21",
       "classic": {
        "status": "changed",
        "tree": "Protection",
@@ -1551,7 +1550,7 @@
     ]
    }
   ],
-  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Warrior numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Warrior trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 4 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 6 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. Some Warrior numbers follow Blizzard's development notes of 12 Dec 2026, ahead of any game data.",
+  "source": "Talent trees and every rank's text from the WoW Forever client, build 1.60.1.70755. Some Warrior numbers follow Blizzard's development notes of 2 Nov 2026, ahead of any game data. The Warrior trees carry the server's hotfixes of 3 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 4 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 6 Nov 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 15 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files. The Warrior trees carry the server's hotfixes of 21 Dec 2026 over that build, read from the game's hotfix data and cross-checked with Blizzard's notes or Wowhead's tooltips; those are not in the client's files.",
   "classic_total": 52
  },
  "spellbook": {
@@ -2952,15 +2951,17 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+   "d": "A vicious strike that deals 150% weapon damage plus 127 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-15",
    "r": "",
    "lv": "Learned at level 40",
    "id": 12294,
    "sc": "Physical",
    "nt": 3,
-   "cs": "same"
+   "cs": "changed",
+   "ck": "r",
+   "cd": "A vicious strike that deals weapon damage plus 85 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
   },
   "Warrior|Mortal Strike|Rank 2": {
    "l": [
@@ -2973,14 +2974,16 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "A vicious strike that deals weapon damage plus 110 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+   "d": "A vicious strike that deals 150% weapon damage plus 165 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-15",
    "r": "",
    "lv": "Learned at level 48",
    "id": 21551,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "r",
+   "cd": "A vicious strike that deals weapon damage plus 110 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
   },
   "Warrior|Mortal Strike|Rank 3": {
    "l": [
@@ -2993,14 +2996,16 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "A vicious strike that deals weapon damage plus 135 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+   "d": "A vicious strike that deals 150% weapon damage plus 202 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-15",
    "r": "",
    "lv": "Learned at level 54",
    "id": 21552,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "r",
+   "cd": "A vicious strike that deals weapon damage plus 135 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
   },
   "Warrior|Mortal Strike|Rank 4": {
    "l": [
@@ -3013,14 +3018,16 @@
      "6 sec cooldown"
     ]
    ],
-   "d": "A vicious strike that deals weapon damage plus 160 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
+   "d": "A vicious strike that deals 150% weapon damage plus 240 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec.",
    "s": "beta",
-   "src": "game client 1.60.1.70755",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-15",
    "r": "",
    "lv": "Learned at level 60",
    "id": 21553,
    "sc": "Physical",
-   "cs": "same"
+   "cs": "changed",
+   "ck": "r",
+   "cd": "A vicious strike that deals weapon damage plus 160 and wounds the target, reducing the effectiveness of any healing by 50% for 10 sec."
   },
   "Warrior|Overpower|Rank 1": {
    "l": [
@@ -3325,16 +3332,16 @@
     ],
     [
      "Instant",
-     "20 sec cooldown"
+     "15 sec cooldown"
     ],
     [
      "Requires Battle Stance",
      ""
     ]
    ],
-   "d": "A brutal attack that deals 75% weapon damage and generates 15 Rage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets, and targets with an active Physical damage absorb. Mounted targets are dismounted.",
+   "d": "A brutal attack that generates 15 Rage and deals 75% weapon damage. Deals an additional 75% weapon damage against Giants, Dragonkin, mounted targets, and targets with an active Physical damage Absorb effect. Mounted targets are dismounted.",
    "s": "beta",
-   "src": "game client 1.60.1.70755, Blizzard's notes 2026-12-12",
+   "src": "game client 1.60.1.70755, server hotfix 2026-12-15",
    "r": "",
    "lv": "Learned at level 25",
    "id": 1310222,
@@ -5442,7 +5449,7 @@
      ],
      [
       "Touch of the Grave",
-      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, up to 5% of your maximum Health. 15 sec internal cooldown. Does not break crowd control.",
+      "Your spells and attacks with a damage part have a chance (30% for casters, 20% for Paladins, Rogues and Warriors) to drain Health from the target, dealing up to 4% of your maximum Health and healing you for up to 5%. 15 sec internal cooldown. Does not break crowd control.",
       "spell_shadow_fingerofdeath"
      ]
     ]
